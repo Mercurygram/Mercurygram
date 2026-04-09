@@ -114,6 +114,9 @@ public class DebugSettingsActivity extends UniversalFragment {
         org.telegram.ui.Dictation.DictationLid.forgetLanguage(); // [DICTATION] the last sure language of a dictation
         return super.onFragmentCreate();
     }
+    // [MG] Mercurygram debug items, numbered clear of upstream's
+    private static final int ID_MG_SECURE_FLAGS = 1001;
+    private static final int ID_MG_ADS_PROXY_SPONSOR = 1002;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -189,6 +192,8 @@ public class DebugSettingsActivity extends UniversalFragment {
         if (BuildVars.DEBUG_PRIVATE_VERSION) {
             items.add(UItem.asCheck(ID_FLOATING_DEBUG, getString(R.string.FloatingDebugEnable)).setChecked(SharedConfig.isFloatingDebugActive));
         }
+        items.add(UItem.asCheck(ID_MG_SECURE_FLAGS, "Disable Secure Flags").setChecked(SharedConfig.disableSecureFlags));
+        items.add(UItem.asCheck(ID_MG_ADS_PROXY_SPONSOR, "Remove Ads & Proxy Sponsor").setChecked(SharedConfig.removeAdsAndProxySponsor));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.SettingsExperimental)));
@@ -492,6 +497,12 @@ public class DebugSettingsActivity extends UniversalFragment {
             case ID_WIDGET_STATIC_LAYERS:
                 // Frames drawn from now on follow it; one already in a layer keeps it until the next frame.
                 SharedConfig.toggleWidgetStaticLayers();
+                break;
+            case ID_MG_SECURE_FLAGS:
+                SharedConfig.toggleDisableSecureFlags();
+                break;
+            case ID_MG_ADS_PROXY_SPONSOR:
+                SharedConfig.toggleRemoveAdsAndProxySponsor();
                 break;
             default:
                 return;
