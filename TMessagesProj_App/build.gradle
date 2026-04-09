@@ -68,17 +68,33 @@ android {
 
     signingConfigs {
         debug {
-            storeFile file("../TMessagesProj/config/release.keystore")
+            storeFile file(findProperty('RELEASE_STORE_FILE') ?: "../TMessagesProj/config/release.keystore")
             storePassword RELEASE_STORE_PASSWORD
             keyAlias RELEASE_KEY_ALIAS
             keyPassword RELEASE_KEY_PASSWORD
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+            // v4 .idsig sits beside the APK and would mismatch fdroid's reproducible build
+            enableV4Signing false
         }
 
         release {
-            storeFile file("../TMessagesProj/config/release.keystore")
+            storeFile file(findProperty('RELEASE_STORE_FILE') ?: "../TMessagesProj/config/release.keystore")
             storePassword RELEASE_STORE_PASSWORD
             keyAlias RELEASE_KEY_ALIAS
             keyPassword RELEASE_KEY_PASSWORD
+            // v1 (JAR) signing disabled: Mercurygram's MANIFEST.MF is too large
+            // (~900 KB / 10k entries) for apksigner's multi-block deflate to match
+            // the single-pass deflate apksigcopier expects when grafting the dev
+            // signature onto the F-Droid reproducible build. Dropping v1 forces
+            // minSdk >= 24 globally so v2+v3 alone cover every supported install
+            // (see defaultConfig.minSdk below). v4 .idsig sidecar would
+            // not be in the APK and would mismatch the reproducible build.
+            enableV1Signing false
+            enableV2Signing true
+            enableV3Signing true
+            enableV4Signing false
         }
     }
 
@@ -167,7 +183,6 @@ android {
             ndk {
                 abiFilters "armeabi-v7a"
             }
-            minSdk 24
             sourceSets.debug {
                 manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
             }
@@ -180,7 +195,6 @@ android {
             ndk {
                 abiFilters "arm64-v8a"
             }
-            minSdk 24
             sourceSets.debug {
                 manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
             }
@@ -193,7 +207,6 @@ android {
             ndk {
                 abiFilters "x86"
             }
-            minSdk 24
             sourceSets.debug {
                 manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
             }
@@ -206,7 +219,6 @@ android {
             ndk {
                 abiFilters "x86_64"
             }
-            minSdk 24
             sourceSets.debug {
                 manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
             }
@@ -220,7 +232,7 @@ android {
     defaultConfig.versionCode = rootProject.ext.MG_VERSION_CODE
 
     defaultConfig {
-        minSdk 23
+        minSdk 24
         targetSdk 36
         versionName rootProject.ext.MG_VERSION_NAME
         ndkVersion "27.2.12479018"
@@ -232,7 +244,7 @@ android {
         externalNativeBuild {
             cmake {
                 version '3.22.1'
-                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' // , '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-24' // , '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
                 targets 'tmessages.49', 'twidget'
             }
         }
