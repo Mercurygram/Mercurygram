@@ -105,6 +105,8 @@ dependencies {
 
 //    implementation 'com.google.mlkit:translate:17.0.3'
 
+    implementation 'org.maplibre.gl:android-sdk:13.9.0'
+
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
 }
 
