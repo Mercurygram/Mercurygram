@@ -1,5 +1,15 @@
 pluginManagement {
     // media3 (TMessagesProj_Modules/media, Telegram's fork) is an included build since 1.11.
+    // This block is evaluated before anything else in this file, so a fresh
+    // clone without the submodule cannot even configure: init it here.
+    if (!new File(settingsDir, 'TMessagesProj_Modules/media/build-logic-settings').exists()) {
+        def git = ['git', 'submodule', 'update', '--init', 'TMessagesProj_Modules/media']
+            .execute(null, settingsDir)
+        git.waitForProcessOutput(System.out, System.err)
+        if (git.exitValue() != 0) {
+            throw new GradleException('git submodule update --init TMessagesProj_Modules/media failed')
+        }
+    }
     includeBuild('TMessagesProj_Modules/media/build-logic-settings')
 }
 
@@ -9,14 +19,22 @@ plugins {
 
 include ':TMessagesProj'
 include ':TMessagesProj_App'
-include ':TMessagesProj_AppHuawei'
-include ':TMessagesProj_AppHockeyApp'
-include ':TMessagesProj_AppStandalone'
-include ':TMessagesProj_AppTests'
 // Third-party modules, kept in TMessagesProj_Modules (media3 is an included build there, below).
 include ':TMessagesProj_Modules:webrtc'
+
+// TMessagesProj depends on the jlatexmath project, which lives in the
+// TMessagesProj_Modules/jlatexmath submodule. Settings are evaluated before
+// any task runs, so patchNativeSources cannot init this one: do it here,
+// otherwise a fresh clone fails with an unexplained missing project directory.
+def jlatexmathDir = file('TMessagesProj_Modules/jlatexmath/jlatexmath')
+if (!jlatexmathDir.exists()) {
+    providers.exec {
+        workingDir rootDir
+        commandLine 'git', 'submodule', 'update', '--init', 'TMessagesProj_Modules/jlatexmath'
+    }.result.get()
+}
 include ':TMessagesProj_Modules:jlatexmath'
-project(':TMessagesProj_Modules:jlatexmath').projectDir = file('TMessagesProj_Modules/jlatexmath/jlatexmath')
+project(':TMessagesProj_Modules:jlatexmath').projectDir = jlatexmathDir
 
 dependencyResolutionManagement {
     repositories {

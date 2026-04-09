@@ -21085,39 +21085,12 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public String getRestrictionReason(ArrayList<TLGen_RestrictionReason> reasons) {
-        if (reasons.isEmpty()) {
-            return null;
-        }
-        for (int a = 0, N = reasons.size(); a < N; a++) {
-            TLGen_RestrictionReason reason = reasons.get(a);
-            if (ignoreRestrictionReasons != null && ignoreRestrictionReasons.contains(reason.reason)) continue;
-            if ("sensitive".equals(reason.reason)) continue;
-            if (
-                "all".equals(reason.platform) ||
-                ("android".equals(reason.platform) || "android-ios".equals(reason.platform) || "ios-android".equals(reason.platform)) && (!ApplicationLoader.isStandaloneBuild() && !BuildVars.isBetaApp() || BuildVars.DEBUG_PRIVATE_VERSION) ||
-                "android-all".equals(reason.platform)
-            ) {
-                return reason.text;
-            }
-        }
+        // [TF] no restrictions: always return null
         return null;
     }
 
     public boolean isSensitive(ArrayList<TLGen_RestrictionReason> reasons) {
-        if (reasons == null || reasons.isEmpty()) {
-            return false;
-        }
-        for (int a = 0, N = reasons.size(); a < N; a++) {
-            TLGen_RestrictionReason reason = reasons.get(a);
-            if (ignoreRestrictionReasons != null && ignoreRestrictionReasons.contains(reason.reason)) continue;
-            if (
-                "all".equals(reason.platform) ||
-                ("android".equals(reason.platform) || "android-ios".equals(reason.platform) || "ios-android".equals(reason.platform)) && (!ApplicationLoader.isStandaloneBuild() && !BuildVars.isBetaApp() || BuildVars.DEBUG_PRIVATE_VERSION) ||
-                "android-all".equals(reason.platform)
-            ) {
-                if ("sensitive".equals(reason.reason)) return true;
-            }
-        }
+        // [TF] no restrictions: sensitive content never restricted
         return false;
     }
 
