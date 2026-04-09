@@ -4,20 +4,19 @@ apply plugin: 'org.telegram.build-app-plugin'
 // Derive rootProject.ext.MG_VERSION_NAME / MG_VERSION_CODE from MG_BUILD_TAG.
 apply from: "$rootDir/gradle/mg-version.gradle"
 
-// Wire each variant's merge*JniLibFolders task to the matching per-ABI native build task.
-// F-Droid per-ABI flavors only need one ABI compiled; fat flavors need all four.
+// Wire each variant's merge*JniLibFolders task to run after all per-ABI native build
+// tasks that are scheduled. jniLibs.srcDirs points to jni/ but contributes no .so files
+// (no ABI-named subdirs exist there); mustRunAfter is sufficient to prevent the race
+// where a concurrent native build creates/deletes intermediate files (.d, .o) while
+// the merge task walks the tree. Native builds are scheduled by CMake task dependencies
+// (already per-ABI aware), so this ordering does not force unneeded ABIs to build.
 afterEvaluate {
-    def flavorToNativeTask = [
-        'AfatFdArm64'  : 'buildNativeLibsArm64',
-        'AfatFdArm32'  : 'buildNativeLibsArm32',
-        'AfatFdX86_64' : 'buildNativeLibsX86_64',
-        'AfatFdX86'    : 'buildNativeLibsX86',
-    ]
-    tasks.matching { it.name.matches('merge.*JniLibFolders') }.configureEach { task ->
-        def matched = flavorToNativeTask.find { flavor, _ -> task.name.contains(flavor) }
-        dependsOn project(':TMessagesProj').tasks.named(
-            matched ? matched.value : 'buildNativeLibs'
-        )
+    def nativeTasks = ['buildNativeLibsArm64', 'buildNativeLibsArm32',
+                       'buildNativeLibsX86_64', 'buildNativeLibsX86']
+    tasks.matching { it.name.matches('merge.*JniLibFolders') }.configureEach { mergeTask ->
+        nativeTasks.each { taskName ->
+            mergeTask.mustRunAfter(project(':TMessagesProj').tasks.named(taskName))
+        }
     }
 }
 
@@ -104,6 +103,7 @@ android {
 
         standalone {
             debuggable false
+            crunchPngs false
             jniDebuggable false
             signingConfig signingConfigs.release
             applicationIdSuffix ".web"
@@ -116,6 +116,7 @@ android {
 
         release {
             debuggable false
+            crunchPngs false
             jniDebuggable false
             signingConfig signingConfigs.release
             minifyEnabled true
@@ -162,6 +163,58 @@ android {
             }
             buildConfigField "boolean", "BUNDLE", "false"
         }
+        afatFdArm32 {
+            ndk {
+                abiFilters "armeabi-v7a"
+            }
+            minSdk 24
+            sourceSets.debug {
+                manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
+            }
+            sourceSets.release {
+                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
+            }
+            buildConfigField "boolean", "BUNDLE", "false"
+        }
+        afatFdArm64 {
+            ndk {
+                abiFilters "arm64-v8a"
+            }
+            minSdk 24
+            sourceSets.debug {
+                manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
+            }
+            sourceSets.release {
+                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
+            }
+            buildConfigField "boolean", "BUNDLE", "false"
+        }
+        afatFdX86 {
+            ndk {
+                abiFilters "x86"
+            }
+            minSdk 24
+            sourceSets.debug {
+                manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
+            }
+            sourceSets.release {
+                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
+            }
+            buildConfigField "boolean", "BUNDLE", "false"
+        }
+        afatFdX86_64 {
+            ndk {
+                abiFilters "x86_64"
+            }
+            minSdk 24
+            sourceSets.debug {
+                manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
+            }
+            sourceSets.release {
+                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
+            }
+            buildConfigField "boolean", "BUNDLE", "false"
+        }
     }
 
     defaultConfig.versionCode = rootProject.ext.MG_VERSION_CODE
@@ -198,4 +251,24 @@ android {
 // Version code digit by flavor and the variant filter are in TelegramBuildAppPlugin.
 telegramApp {
     apkName = "app.apk"
+}
+
+// F-Droid per-ABI flavors (afatFd*) are named after their flavor, and a beta
+// build (debug with MG_BETA_VERSION_CODE) after its flavor with the beta
+// version. TelegramBuildAppPlugin sets app.apk and the flavor's version code
+// digit first; this runs after it.
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def flavorName = variant.productFlavors.find { it.first == 'minApi' }.second
+        def isBeta = variant.buildType == 'debug' && project.hasProperty('MG_BETA_VERSION_CODE')
+        variant.outputs.each { output ->
+            if (isBeta) {
+                output.outputFileName.set("${flavorName}.apk".toString())
+                output.versionCode.set(Integer.parseInt(MG_BETA_VERSION_CODE))
+                output.versionName.set(MG_BETA_VERSION_NAME)
+            } else if (flavorName.startsWith('afatFd')) {
+                output.outputFileName.set("${flavorName}.apk".toString())
+            }
+        }
+    }
 }
