@@ -179,7 +179,7 @@ android {
     }
 
     defaultConfig {
-        minSdk 23
+        minSdk 24
 
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
 
@@ -191,7 +191,7 @@ android {
         externalNativeBuild {
             cmake {
                 version '3.22.1'
-                def cmakeArgs = ['-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23'] //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                def cmakeArgs = ['-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-24'] //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
                 if (getProps('QUIET_NATIVE_BUILD')) {
                     cmakeArgs += '-DQUIET_BUILD=ON'
                 }
