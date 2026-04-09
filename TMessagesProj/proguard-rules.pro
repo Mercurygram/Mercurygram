@@ -14,7 +14,7 @@
     android.graphics.Path[] *;
 }
 
--keep class it.belloworld.mercurygram.compat.** { *; }
+-keep class it.belloworld.mercurygram.** { *; }
 
 # org.webrtc and org.jni_zero: TMessagesProj_Modules/webrtc/consumer-rules.pro
 # org.telegram.messenger: only the names that native code and reflection resolve at runtime.
