@@ -4706,7 +4706,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? getString(SharedConfig.useSystemBoldFont ? R.string.DebugMenuDontUseSystemBoldFont : R.string.DebugMenuUseSystemBoldFont) : null,
                                 "Reload app config",
                                 !SharedConfig.forceForumTabs ? "Force Forum Tabs" : "Do Not Force Forum Tabs",
-                            "Make Memory Dump"
+                            "Make Memory Dump",
+                                null, // [MG] upstream dropped item 38; keeps the MG items at 39+
+                                // [MG] Mercurygram Debug items
+                                SharedConfig.disableSecureFlags ? "Enable Secure Flags" : "Disable Secure Flags",
+                                SharedConfig.removeAdsAndProxySponsor ? "Enable Ads & Proxy Sponsor" : "Remove Ads & Proxy Sponsor"
                         };
 
                         builder.setItems(items, (dialog, which) -> {
@@ -4996,6 +5000,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 SharedConfig.toggleForceForumTabs();
                             } else if (which == 37) {
                                 FileLog.getInstance().dumpMemory(true);
+                            } else if (which == 39) {
+                                SharedConfig.toggleDisableSecureFlags();
+                            } else if (which == 40) {
+                                SharedConfig.toggleRemoveAdsAndProxySponsor();
                             }
                         });
                         builder.setNegativeButton(getString("Cancel", R.string.Cancel), null);
