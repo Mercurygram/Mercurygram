@@ -21,7 +21,7 @@
 #define DEFAULT_DATACENTER_ID INT_MAX
 #define DC_UPDATE_TIME 60 * 60
 #define CONNECTION_BACKGROUND_KEEP_TIME 10000
-#define MAX_ACCOUNT_COUNT 5
+#define MAX_ACCOUNT_COUNT 8
 // MG: upstream's lifetime of a temporary key, in seconds
 #define MG_TEMP_KEY_LIFETIME (24 * 60 * 60)
 
