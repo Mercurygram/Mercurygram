@@ -320,11 +320,13 @@ public class DoubledLimitsBottomSheet extends BottomSheetWithRecyclerListView im
                     LocaleController.formatString(R.string.ChatPerFolderLimitSubtitle, messagesController.config.dialogFiltersChatsLimitPremium.get()),
                     messagesController.config.dialogFiltersChatsLimitDefault.get(), messagesController.config.dialogFiltersChatsLimitPremium.get()
             ));
-            limits.add(new Limit(
-                    LocaleController.getString(R.string.ConnectedAccountsLimitTitle),
-                    LocaleController.formatString(R.string.ConnectedAccountsLimitSubtitle, 4),
-                    UserConfig.MAX_ACCOUNT_DEFAULT_COUNT, UserConfig.MAX_ACCOUNT_COUNT
-            ));
+            if (UserConfig.MAX_ACCOUNT_DEFAULT_COUNT != UserConfig.MAX_ACCOUNT_COUNT) {
+                limits.add(new Limit(
+                        LocaleController.getString(R.string.ConnectedAccountsLimitTitle),
+                        LocaleController.formatString(R.string.ConnectedAccountsLimitSubtitle, UserConfig.MAX_ACCOUNT_COUNT),
+                        UserConfig.MAX_ACCOUNT_DEFAULT_COUNT, UserConfig.MAX_ACCOUNT_COUNT
+                ));
+            }
             limits.add(new Limit(
                     LocaleController.getString(R.string.SimilarChannelsLimitTitle),
                     LocaleController.formatString(R.string.SimilarChannelsLimitSubtitle, messagesController.config.recommendedChannelsLimitPremium.get()),
