@@ -21,6 +21,8 @@ import org.telegram.tlgen.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 
+import it.belloworld.mercurygram.HiddenAccountHelper;
+
 public class UserConfig extends BaseController {
 
     public static int selectedAccount;
@@ -473,6 +475,7 @@ public class UserConfig extends BaseController {
 
     public void clearConfig() {
         getPreferences().edit().clear().apply();
+        HiddenAccountHelper.removeHiddenAccount(currentAccount);
 
         sharingMyLocationUntil = 0;
         lastMyLocationShareTime = 0;
