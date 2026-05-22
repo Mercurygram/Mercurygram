@@ -139,6 +139,8 @@ def detectSingleFdAbi() {
         'AfatFdArm32'  : 'armeabi-v7a',
         'AfatFdX86_64' : 'x86_64',
         'AfatFdX86'    : 'x86',
+        // The test APK is x86_64 only (see its abiFilters).
+        ':TMessagesProj_AppTests:' : 'x86_64',
     ]
     def detectedAbis = [] as Set
     gradle.startParameter.taskNames.each { taskName ->
