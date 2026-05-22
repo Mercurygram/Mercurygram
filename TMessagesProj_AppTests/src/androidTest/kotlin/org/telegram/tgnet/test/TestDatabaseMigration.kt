@@ -22,8 +22,21 @@ class TestDatabaseMigration {
         val dbCreation2 = SQLiteDatabase(dbCreationPath2.path);
         createTablesV120(dbCreation2)
         DatabaseMigrationHelper.migrate(null, dbCreation2, 120);
+        buildDeferredIndexes(dbCreation2)
 
         assert(assertSameSchema(dbCreation, dbCreation2))
+    }
+
+    // The migration steps leave out the indexes in MessagesStorage.DEFERRED_INDEXES: MessagesStorage builds them
+    // after the migration, while a new database gets them from createTables. Build them here the same way.
+    private fun buildDeferredIndexes(db: SQLiteDatabase) {
+        val field = MessagesStorage::class.java.getDeclaredField("DEFERRED_INDEXES").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        for (entry in field.get(null) as Array<Array<String>>) {
+            for (sql in entry.drop(1)) {
+                db.executeFast(sql).stepThis().dispose()
+            }
+        }
     }
 
 
