@@ -134,7 +134,8 @@ add_library(tgnet STATIC
         tgnet/DhPrime.cpp
         tgnet/Config.cpp
         tgnet/EngineHost.cpp
-        tgnet/ConnectionsManagerEngine.cpp)
+        tgnet/ConnectionsManagerEngine.cpp
+        tgnet/MgTempKeys.cpp)
 target_compile_options(tgnet PRIVATE
         -Wall -frtti -finline-functions -ffast-math)
 set_target_properties(tgnet PROPERTIES

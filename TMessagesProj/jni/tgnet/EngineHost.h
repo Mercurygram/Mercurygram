@@ -96,6 +96,8 @@ struct EngineSession {
     int64_t temporaryKeyId = 0;
     std::vector<uint8_t> madeTemporaryKey;
     int32_t madeTemporaryKeyExpiresAt = 0;
+    // MG: the lifetime the session makes its temporary keys with (MgTempKeys.cpp)
+    int32_t temporaryKeyLifetime = 0;
     std::vector<MTSaltEntry> salts;
     // The address list the session was given ("host:port"), for AddressResult's index.
     std::vector<std::string> addresses;

@@ -22,6 +22,8 @@
 #define DC_UPDATE_TIME 60 * 60
 #define CONNECTION_BACKGROUND_KEEP_TIME 10000
 #define MAX_ACCOUNT_COUNT 5
+// MG: upstream's lifetime of a temporary key, in seconds
+#define MG_TEMP_KEY_LIFETIME (24 * 60 * 60)
 
 #define USE_IPV4_ONLY 0
 #define USE_IPV6_ONLY 1
@@ -130,6 +132,8 @@ typedef struct ConnectiosManagerDelegate {
     virtual void onIntegrityCheckClassic(int32_t instanceNum, int32_t requestToken, std::string project, std::string nonce) = 0;
     virtual void onCaptchaCheck(int32_t instanceNum, int32_t requestToken, int32_t generation, std::string action, std::string key_id) = 0;
     virtual void onRequestServerError(int32_t instanceNum, int32_t requestToken, int32_t code, std::string text, int64_t messageId) = 0;
+    // MG: even upstream's temporary key lifetime was refused in the reduced mode (MgTempKeys.cpp)
+    virtual void onReducedTempKeyExhausted(int32_t instanceNum) = 0;
 } ConnectiosManagerDelegate;
 
 #define AllConnectionTypes ConnectionTypeGeneric | ConnectionTypeDownload | ConnectionTypeUpload

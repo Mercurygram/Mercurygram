@@ -79,6 +79,9 @@ public:
     void setSystemLangCode(std::string langCode);
     void updateDcSettings(uint32_t datacenterId, bool workaround, bool ifLoadingTryAgain);
     void setPushConnectionEnabled(bool value);
+    void rotateTempAuthKeys();
+    void setReducedTempKeyMode(bool enabled);
+    int32_t getEffectiveTempKeyExpiry();
     void applyDnsConfig(NativeByteBuffer *buffer, std::string phone, int32_t date);
     int64_t checkProxy(std::string address, uint16_t port, std::string username, std::string password, std::string secret, onRequestTimeFunc requestTimeFunc, jobject ptr1);
 
@@ -132,6 +135,10 @@ private:
     void engineSendRequest(Request *request, EngineSession *session);
     void engineCancelRequest(Request *request);
     void engineDestroySessions(int32_t datacenterId);
+    void engineReleaseSession(EngineSession &session);
+    void rotateTempAuthKeysInternal();
+    bool onTempKeyRefused(int32_t lifetime, bool certain);
+    void onTempKeyBound();
     void engineDestroyMainSessions();
     void engineApplyAddresses(uint32_t datacenterId);
     void engineApplyProxy();
@@ -153,7 +160,8 @@ private:
     bool engineResolveCaptcha(int32_t requestToken, int32_t generation, std::string &token);
 
     int32_t instanceNum = 0;
-    uint32_t configVersion = 5;
+    // MG: 6 adds an unused int32 after lastInitSystemLangcode; installs have written it, so it stays.
+    uint32_t configVersion = 6;
     Config *config = nullptr;
 
     std::map<uint32_t, Datacenter *> datacenters;
@@ -231,6 +239,12 @@ private:
     bool registeredForInternalPush = false;
     bool pushConnectionEnabled = true;
     int32_t currentPerformanceClass = -1;
+
+    // MG: MgTempKeys.cpp. Set from the UI thread, read from the network thread.
+    std::atomic<bool> reducedTempKeyEnabled{false};
+    std::atomic<int32_t> reducedTempKeyLadderIdx{0};
+    std::atomic<int32_t> effectiveTempKeyExpireTime{MG_TEMP_KEY_LIFETIME};
+    std::atomic<int32_t> tempKeyRefusals{0};
 
     NativeByteBuffer *sizeCalculator;
 

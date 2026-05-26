@@ -32,8 +32,6 @@
 
 // The connection type of a datacenter's permanent-key maker in EngineState::sessions (no real type is all ones).
 static const uint32_t ENGINE_KEY_MAKER_TYPE = 0xffffffff;
-// Temporary keys of engine sessions live a day.
-static const int32_t ENGINE_TEMP_KEY_LIFETIME = 24 * 60 * 60;
 static const uint32_t ENGINE_UPDATES_TOO_LONG = 0xe317af7e;
 // A shared temporary key is given to a new session only with this much of its life left (seconds).
 static const int32_t ENGINE_TEMP_KEY_MIN_LEFT = 5 * 60;
@@ -349,7 +347,7 @@ EngineSession *ConnectionsManager::getEngineSession(Datacenter *datacenter, uint
     MTTemporaryKey temporaryKey{};
     uint64_t pendingKeyClass = UINT64_MAX;
     if (!cdn) {
-        setup.pfs_lifetime = ENGINE_TEMP_KEY_LIFETIME;
+        setup.pfs_lifetime = getEffectiveTempKeyExpiry();
         setup.pfs_make_permanent_key = 0;
         uint64_t keyClass = engineKeyClass(datacenterId, media);
         auto shared = engine->temporaryKeys.find(keyClass);
@@ -405,6 +403,7 @@ EngineSession *ConnectionsManager::getEngineSession(Datacenter *datacenter, uint
     session.media = media;
     session.paused = setup.paused != 0;
     session.permanentKeyId = datacenter->getPermanentAuthKeyId();
+    session.temporaryKeyLifetime = setup.pfs_lifetime;
     engineRememberAddresses(session, storage);
     engine->keysByHandle[handle] = key;
     if (LOGS_ENABLED) DEBUG_D("account%d: engine session %" PRIu64 " dc%u type 0x%x%s%s, %d addresses%s", instanceNum, handle, datacenterId, connectionType, main ? " main" : "", media ? " media" : "", (int32_t) storage.addresses.size(), setup.pfs_temporary_key != nullptr ? ", shared temporary key" : "");
@@ -556,6 +555,22 @@ void ConnectionsManager::engineCancelRequest(Request *request) {
     request->engineSession = 0;
 }
 
+void ConnectionsManager::engineReleaseSession(EngineSession &session) {
+    uint64_t handle = session.handle;
+    for (auto &request : runningRequests) {
+        if (request->engineSession == handle) {
+            engine->requests.erase(request->engineRequestId);
+            engine->retryingChained.erase(std::remove(engine->retryingChained.begin(), engine->retryingChained.end(), request->engineRequestId), engine->retryingChained.end());
+            request->engineRequestId = 0;
+            request->engineSession = 0;
+            request->awaitingCaptchaCheck = false;
+        }
+    }
+    engine->keysByHandle.erase(handle);
+    engineDropPendingKey(engine, handle);
+    EngineHost::getInstance()->destroySession(handle);
+}
+
 void ConnectionsManager::engineDestroySessions(int32_t datacenterId) {
     for (auto iter = engine->sessions.begin(); iter != engine->sessions.end();) {
         EngineSession &session = iter->second;
@@ -563,19 +578,7 @@ void ConnectionsManager::engineDestroySessions(int32_t datacenterId) {
             iter++;
             continue;
         }
-        uint64_t handle = session.handle;
-        for (auto &request : runningRequests) {
-            if (request->engineSession == handle) {
-                engine->requests.erase(request->engineRequestId);
-                engine->retryingChained.erase(std::remove(engine->retryingChained.begin(), engine->retryingChained.end(), request->engineRequestId), engine->retryingChained.end());
-                request->engineRequestId = 0;
-                request->engineSession = 0;
-                request->awaitingCaptchaCheck = false;
-            }
-        }
-        engine->keysByHandle.erase(handle);
-        engineDropPendingKey(engine, handle);
-        EngineHost::getInstance()->destroySession(handle);
+        engineReleaseSession(session);
         iter = engine->sessions.erase(iter);
     }
     if (datacenterId == -1) {
@@ -911,7 +914,7 @@ void ConnectionsManager::engineCheckProxy(ProxyCheckInfo *proxyCheckInfo) {
     storage.publicKeys.push_back(storage.keep(testBackend ? ENGINE_TEST_KEY : ENGINE_PRODUCTION_KEY));
     setup.public_keys_pem = storage.publicKeys.data();
     setup.public_key_count = storage.publicKeys.size();
-    setup.pfs_lifetime = ENGINE_TEMP_KEY_LIFETIME;
+    setup.pfs_lifetime = getEffectiveTempKeyExpiry();
     engineFillEnvironment(storage.environment, storage.environmentStrings, &storage.params, false);
     setup.environment = &storage.environment;
     setup.time_difference = timeDifference;
@@ -1425,6 +1428,7 @@ void ConnectionsManager::onEngineEvent(uint64_t handle, EngineEvent &event) {
         }
         case MTEventKindTemporaryKeyInUse: {
             session.temporaryKeyId = event.integer1;
+            onTempKeyBound();
             bool madeHere = (event.flags & 1) == 0;
             if (madeHere && session.madeTemporaryKey.size() == 256 && engineKeyId(session.madeTemporaryKey.data()) == event.integer1) {
                 engineShareTemporaryKey(session, event.integer1, (int32_t) event.integer2, (int64_t) event.requestId);
@@ -1453,6 +1457,10 @@ void ConnectionsManager::onEngineEvent(uint64_t handle, EngineEvent &event) {
         }
         case MTEventKindAuthKeyCreationFailed:
             engineDropPendingKey(engine, session.handle);
+            if (!session.keyMaker && event.text.find("dh_gen_fail") != std::string::npos) {
+                // How the server refuses a lifetime during the key exchange.
+                onTempKeyRefused(session.temporaryKeyLifetime, false);
+            }
             if (session.keyMaker) {
                 Datacenter *datacenter = getDatacenterWithId(session.datacenterId);
                 if (datacenter != nullptr && datacenter->isCdnDatacenter) {
@@ -1471,6 +1479,9 @@ void ConnectionsManager::onEngineEvent(uint64_t handle, EngineEvent &event) {
             // The server refuses binds to the permanent key: it does not know it any more. A foreign datacenter's key
             // and authorization go and are made again; on the home datacenter the account is logged out (before login
             // only the key goes).
+            if (onTempKeyRefused(session.temporaryKeyLifetime, true)) {
+                break;
+            }
             uint32_t datacenterId = session.datacenterId;
             bool home = datacenterId == currentDatacenterId;
             auto &refused = engine->refusedPermanentKeys;
@@ -1491,6 +1502,9 @@ void ConnectionsManager::onEngineEvent(uint64_t handle, EngineEvent &event) {
         case MTEventKindTemporaryKeyRejected:
         case MTEventKindTemporaryKeyBindFailed:
             engineDropPendingKey(engine, session.handle);
+            if (event.kind == MTEventKindTemporaryKeyBindFailed && event.text == "EXPIRES_AT_INVALID") {
+                onTempKeyRefused(session.temporaryKeyLifetime, false);
+            }
         case MTEventKindConnectionDropped:
             if (LOGS_ENABLED) DEBUG_W("account%d: engine dc%u type 0x%x event %d code %d %s", instanceNum, session.datacenterId, session.connectionType, event.kind, event.code, event.text.c_str());
             break;
