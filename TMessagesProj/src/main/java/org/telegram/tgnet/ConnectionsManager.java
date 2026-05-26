@@ -776,6 +776,13 @@ public class ConnectionsManager extends BaseController {
         if (settings == null || !settings.isValid()) {
             return 0;
         }
+        // MG: a check dials the proxy directly, outside Tor, and would show it the real IP.
+        if (SharedConfig.mg_useTor) {
+            if (requestTimeDelegate != null) {
+                requestTimeDelegate.run(-1);
+            }
+            return 0;
+        }
         if (settings.getType() == ProxySettings.Type.WEB) {
             WebProxyConnectionTester.getInstance().checkProxy(settings, requestTimeDelegate, this::checkWebProxyInternal);
             return 0;
@@ -805,6 +812,11 @@ public class ConnectionsManager extends BaseController {
             if (appResumeCount < 0) {
                 appResumeCount = 0;
             }
+        }
+        // MG: drive embedded tor daemon lifecycle off app foreground/background.
+        // Guarded by mg_useTor so the call is zero-cost when tor is off.
+        if (!byScreenState && SharedConfig.mg_useTor) {
+            it.belloworld.mercurygram.tor.MgTorClient.getInstance().onAppPausedChanged(currentAccount, appResumeCount);
         }
         if (appResumeCount == 0) {
             if (lastPauseTime == 0) {
@@ -1018,6 +1030,9 @@ public class ConnectionsManager extends BaseController {
         } else {
             WebProxyTransport.stop();
         }
+
+        // MG: Tor owns the single native proxy slot while mg_useTor is on.
+        if (it.belloworld.mercurygram.tor.MgTorClient.blocksProxyWrite(enabled, address, port)) return;
 
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
             if (enabled && settings != null && settings.isValid()) {
