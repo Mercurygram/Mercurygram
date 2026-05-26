@@ -20,6 +20,7 @@ plugins {
 include ':TMessagesProj'
 include ':TMessagesProj_App'
 include ':TMessagesProj_AppTests'
+include ':TMessagesProj_PluginTor'
 // Third-party modules, kept in TMessagesProj_Modules (media3 is an included build there, below).
 include ':TMessagesProj_Modules:webrtc'
 
