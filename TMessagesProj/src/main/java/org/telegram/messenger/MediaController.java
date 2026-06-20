@@ -2609,7 +2609,12 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 }
                 if (voiceMessagesPlaylist != null && index < voiceMessagesPlaylist.size()) {
                     MessageObject nextVoiceMessage = voiceMessagesPlaylist.get(index);
-                    playMessage(nextVoiceMessage);
+                    mgAutoAdvancing = true;
+                    try {
+                        playMessage(nextVoiceMessage);
+                    } finally {
+                        mgAutoAdvancing = false;
+                    }
                     playingNext = true;
                     if (!nextVoiceMessage.isRoundVideo()) {
                         closeRoundPip();
@@ -3003,7 +3008,12 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             MessageObject messageObject = currentPlayList.get(currentPlaylistNum);
             messageObject.audioProgress = 0;
             messageObject.audioProgressSec = 0;
-            playMessage(messageObject);
+            mgAutoAdvancing = byStop;
+            try {
+                playMessage(messageObject);
+            } finally {
+                mgAutoAdvancing = false;
+            }
             return;
         }
 
@@ -3055,7 +3065,12 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             playingMessageObject.resetPlayingProgress();
         }
         playMusicAgain = true;
-        playMessage(currentPlayList.get(currentPlaylistNum));
+        mgAutoAdvancing = byStop;
+        try {
+            playMessage(currentPlayList.get(currentPlaylistNum));
+        } finally {
+            mgAutoAdvancing = false;
+        }
     }
 
     public void playPreviousMessage() {
@@ -3705,12 +3720,29 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         }
     }
 
+    // Mercurygram: true only while the player itself continues a playlist the user
+    // started while unlocked (next voice in a chat, next item when one ends). Not a
+    // lock-screen replay, so the keyguard guard in playMessage lets it through.
+    private boolean mgAutoAdvancing;
+
     public boolean playMessage(final MessageObject messageObject) {
         return playMessage(messageObject, false);
     }
 
     public boolean playMessage(final MessageObject messageObject, boolean silent) {
         if (messageObject == null) {
+            return false;
+        }
+        // Mercurygram: never (re)start a voice / round-video message while the device
+        // is locked — the lock-screen media controls otherwise let anyone replay a
+        // private voice message without unlocking (#67). Every replay surface
+        // (MediaSession transport, media-button KeyEvents, notification-action
+        // broadcasts) funnels through here. Music is intentionally still controllable
+        // from the lock screen. Playlist auto-advance (mgAutoAdvancing) is exempt: it
+        // only continues a queue started while unlocked, and none of the lock-screen
+        // surfaces above set the flag, so a paused or stopped voice still cannot be
+        // started without unlocking (#179).
+        if ((messageObject.isVoice() || messageObject.isRoundVideo()) && AndroidUtilities.isKeyguardLocked() && !mgAutoAdvancing) {
             return false;
         }
         isSilent = silent;
