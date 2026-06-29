@@ -79,6 +79,8 @@ public class ChatObject {
     public static final int ACTION_SEND_REACTIONS = 26;
     public static final int ACTION_MANAGE_LINKED_CHATS = 27;
     public static final int ACTION_MANAGE_WELCOME = 28;
+    public static final int ACTION_SEND_GAMES = 29;
+    public static final int ACTION_SEND_INLINE = 30;
 
     public final static int VIDEO_FRAME_NO_FRAME = 0;
     public final static int VIDEO_FRAME_REQUESTING = 1;
@@ -1629,6 +1631,9 @@ public class ChatObject {
             case ACTION_SEND_ROUND:
             case ACTION_SEND_REACTIONS:
             case ACTION_SEND_PLAIN:
+            case ACTION_SEND_GIFS:
+            case ACTION_SEND_GAMES:
+            case ACTION_SEND_INLINE:
             case ACTION_MANAGE_LINKED_CHATS:
                 return true;
         }
@@ -1669,6 +1674,12 @@ public class ChatObject {
                 return rights.send_media;
             case ACTION_SEND_STICKERS:
                 return rights.send_stickers;
+            case ACTION_SEND_GIFS:
+                return rights.send_gifs;
+            case ACTION_SEND_GAMES:
+                return rights.send_games;
+            case ACTION_SEND_INLINE:
+                return rights.send_inline;
             case ACTION_EMBED_LINKS:
                 return rights.embed_links;
             case ACTION_SEND_POLLS:
@@ -2160,6 +2171,27 @@ public class ChatObject {
             return true;
         }
         return canUserDoAction(chat, ACTION_SEND_STICKERS);
+    }
+
+    public static boolean canSendGifs(TLGen_Chat chat) {
+        if (isIgnoredChatRestrictionsForBoosters(chat)) {
+            return true;
+        }
+        return canUserDoAction(chat, ACTION_SEND_GIFS);
+    }
+
+    public static boolean canSendGames(TLGen_Chat chat) {
+        if (isIgnoredChatRestrictionsForBoosters(chat)) {
+            return true;
+        }
+        return canUserDoAction(chat, ACTION_SEND_GAMES);
+    }
+
+    public static boolean canSendInline(TLGen_Chat chat) {
+        if (isIgnoredChatRestrictionsForBoosters(chat)) {
+            return true;
+        }
+        return canUserDoAction(chat, ACTION_SEND_INLINE);
     }
 
     public static boolean canSendEmbed(TLGen_Chat chat) {
