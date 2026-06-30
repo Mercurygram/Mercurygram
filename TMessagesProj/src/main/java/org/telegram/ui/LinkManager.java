@@ -1454,6 +1454,7 @@ public class LinkManager {
 
     private boolean handleAiStyle(String slug) {
         if (TextUtils.isEmpty(slug)) return false;
+        if (UserConfig.getInstance(currentAccount).mg.disableAiEditor) return true;
         final TLMethod_aicompose_getTone req = new TLMethod_aicompose_getTone();
         final TLGen_InputAiComposeTone_inputAiComposeToneSlug input = new TLGen_InputAiComposeTone_inputAiComposeToneSlug();
         input.slug = slug;
