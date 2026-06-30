@@ -650,7 +650,7 @@ public class DictationController implements DictationRecognizer.Listener, Dictat
             }
             // the ■ island folds back into the button while Enhance enters in its own slot (different places → no morph)
             AndroidUtilities.runOnUIThread(() -> {
-                if (state == READY || state == BUSY) overlay.setIsland(true);
+                if ((state == READY || state == BUSY) && !mgAiOff()) overlay.setIsland(true);
             }, 90);
         } else {
             endListening();
@@ -1173,6 +1173,7 @@ public class DictationController implements DictationRecognizer.Listener, Dictat
     public ArrayList<DictationAi.Style> styleList() {
         ensureViews();
         final ArrayList<DictationAi.Style> list = new ArrayList<>();
+        if (mgAiOff()) return list;
         list.add(DictationAi.ENHANCE);
         list.addAll(ai.styles());
         return list;
@@ -1207,6 +1208,7 @@ public class DictationController implements DictationRecognizer.Listener, Dictat
     /** [VOICE-LIVE-REVIEW] a style on a free text (the live transcript's review), result on the UI thread (null = failed) */
     public void runStyle(DictationAi.Style style, String src, org.telegram.messenger.Utilities.Callback<String> done) {
         ensureViews();
+        if (mgAiOff()) { done.run(null); return; }
         final long started = SystemClock.uptimeMillis();
         ai.apply(style, src, (text, error) -> {
             if (text == null) showAiError(error);
@@ -1228,7 +1230,7 @@ public class DictationController implements DictationRecognizer.Listener, Dictat
         host.onActiveChanged();
         overlay.setStopMode(false);
         overlay.setLabel(DictationAi.ENHANCE.title(), false);
-        overlay.setIsland(true);
+        if (!mgAiOff()) overlay.setIsland(true);
         if (style != null) apply(style);
     }
 
@@ -1260,8 +1262,14 @@ public class DictationController implements DictationRecognizer.Listener, Dictat
         return e.subSequence(Math.min(regionStart, e.length()), e.length()).toString();
     }
 
+    // Mercurygram: the styles send the dictated draft to Telegram's AI, so they follow
+    // "Disable AI text editor": no styles island, no styles menu, no request.
+    private boolean mgAiOff() {
+        return org.telegram.messenger.UserConfig.getInstance(host.getCurrentAccount()).mg.disableAiEditor;
+    }
+
     private void apply(DictationAi.Style style) {
-        if (state != READY) return;
+        if (state != READY || mgAiOff()) return;
         if (regionStart > host.getEditText().length()) regionStart = 0;
         final boolean hadOriginal = original != null;
         if (original == null) original = regionText();
