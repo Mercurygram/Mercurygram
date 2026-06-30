@@ -825,7 +825,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        if (!getMessagesController().premiumFeaturesBlocked()) {
+        // Mercurygram: hide premium upsell promo (opt-in, UI-only, no gate removed)
+        if (!getMessagesController().premiumFeaturesBlocked() && !getUserConfig().mg.hidePremiumPromo) {
             items.add(SettingCell.Factory.of(11, 0xFFB659FF, 0xFF617CFF, R.drawable.settings_premium, getString(R.string.TelegramPremium)));
         }
         if (getMessagesController().starsPurchaseAvailable()) {
@@ -839,10 +840,12 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(SettingCell.Factory.of(13, 0xFF1BA4ED, 0xFF1488E1, R.drawable.filled_gram_earnings, getString(R.string.GramEarnings), null, StarsIntroActivity.formatStarsAmount(tonBalance, 0.85f, ' ')));
         }
 
-        if (!getMessagesController().premiumFeaturesBlocked()) {
+        // Mercurygram: hide premium upsell promo (opt-in, UI-only, no gate removed)
+        if (!getMessagesController().premiumFeaturesBlocked() && !getUserConfig().mg.hidePremiumPromo) {
             items.add(SettingCell.Factory.of(15, 0xFFF45255, 0xFFDF3955, R.drawable.settings_dollar_circle, getString(R.string.TelegramBusiness)));
         }
-        if (!getMessagesController().premiumPurchaseBlocked()) {
+        // Mercurygram: hide premium upsell promo (opt-in, UI-only, no gate removed)
+        if (!getMessagesController().premiumPurchaseBlocked() && !getUserConfig().mg.hidePremiumPromo) {
             if (getMessagesController().config.stargiftsMergedResaleEnabled.get()) {
                 items.add(SettingCell.Factory.of(29, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_business, TextCell.applyNewSpan(getString(R.string.WalletOnchainGiftTitle))));
             }
