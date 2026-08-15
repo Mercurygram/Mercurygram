@@ -1846,7 +1846,8 @@ public class DatabaseMigrationHelper {
                 if (excludeTables.contains(tableName)) {
                     continue;
                 }
-                newDatabase.executeFast(String.format(Locale.US, "INSERT OR IGNORE INTO %s SELECT * FROM old.%s;", tableName, tableName)).stepThis().dispose();
+                // Mercurygram: REPLACE, because createTables already put an all-zero row in params
+                newDatabase.executeFast(String.format(Locale.US, "INSERT OR REPLACE INTO %s SELECT * FROM old.%s;", tableName, tableName)).stepThis().dispose();
             }
 
             SQLiteCursor cursor = newDatabase.queryFinalized("SELECT did FROM old.dialogs");
@@ -1864,6 +1865,8 @@ public class DatabaseMigrationHelper {
             //restore only secret chats
             for (int i = 0; i < encryptedDialogs.size(); i++) {
                 long dialogId = encryptedDialogs.get(i);
+                // Mercurygram: the server cannot give this row back, and the chat is not listed without it
+                newDatabase.executeFast(String.format(Locale.US, "INSERT OR IGNORE INTO dialogs SELECT * FROM old.dialogs WHERE did = %d;", dialogId)).stepThis().dispose();
                 newDatabase.executeFast(String.format(Locale.US, "INSERT OR IGNORE INTO messages_v2 SELECT * FROM old.messages_v2 WHERE uid = %d;", dialogId)).stepThis().dispose();
                 newDatabase.executeFast(String.format(Locale.US, "INSERT OR IGNORE INTO messages_holes SELECT * FROM old.messages_holes WHERE uid = %d;", dialogId)).stepThis().dispose();
                 newDatabase.executeFast(String.format(Locale.US, "INSERT OR IGNORE INTO media_holes_v2 SELECT * FROM old.media_holes_v2 WHERE uid = %d;", dialogId)).stepThis().dispose();
