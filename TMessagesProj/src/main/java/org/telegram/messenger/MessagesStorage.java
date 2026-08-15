@@ -442,35 +442,24 @@ public class MessagesStorage extends BaseController {
         boolean restored = DatabaseMigrationHelper.recoverDatabase(cacheFile, walCacheFile, shmCacheFile, currentAccount);
         FileLog.e("Database restored = " + restored);
         if (restored) {
-            try {
-                database = new SQLiteDatabase(cacheFile.getPath());
-                database.executeFast("PRAGMA secure_delete = ON").stepThis().dispose();
-                database.executeFast("PRAGMA temp_store = MEMORY").stepThis().dispose();
-                database.executeFast("PRAGMA journal_mode = WAL").stepThis().dispose();
-                database.executeFast("PRAGMA journal_size_limit = 10485760").stepThis().dispose();
-            } catch (SQLiteException e) {
-                FileLog.e(new Exception(e));
-                restored = false;
-            }
-        }
-        if (!restored) {
-            cleanupInternal(true);
-            openDatabase(1);
-            restored = databaseCreated;
-            FileLog.e("Try create new database = " + restored);
-        }
-        if (restored) {
-            checkDeferredIndexes();
             reset();
+        } else {
+            cleanupInternal(true);
         }
-        return restored;
+        // Mercurygram: after reset(), which zeroes the params that this reads back from the restored database
+        openDatabase(1);
+        if (!restored) {
+            FileLog.e("Try create new database = " + databaseCreated);
+        }
+        return databaseCreated;
     }
 
     public final static String[] DATABASE_TABLES = new String[] {
             "messages_holes",
             "media_holes_v2",
             "scheduled_messages_v2",
-            "quick_replies",
+            "business_replies",
+            "quick_replies_messages",
             "messages_v2",
             "download_queue",
             "user_contacts_v7",
@@ -506,7 +495,7 @@ public class MessagesStorage extends BaseController {
             "stickers_v2",
             "stickers_featured",
             "stickers_dice",
-            "stickersets",
+            "stickersets2",
             "hashtag_recent_v2",
             "webpage_pending_v2",
             "sent_files_v2",
@@ -1333,7 +1322,7 @@ public class MessagesStorage extends BaseController {
     private void checkSQLException(Throwable e, boolean logToAppCenter) {
         if (e instanceof SQLiteException && e.getMessage() != null && e.getMessage().contains("is malformed") && !tryRecover) {
             tryRecover = true;
-            FileLog.e("disk image malformed detected, try recover");
+            FileLog.e("disk image malformed detected, try recover", e);
             if (recoverDatabase()) {
                 tryRecover = false;
                 clearLoadingDialogsOffsets();
@@ -3593,7 +3582,10 @@ public class MessagesStorage extends BaseController {
                 /*if (BuildVars.DEBUG_VERSION) {
                     FileLog.d("unread chat " + did + " counters = " + unread + " and " + mentions);
                 }*/
-                dialogsByFolders.put(did, folderId);
+                // a dialog storage only knows from a message has folder_id -1 until the
+                // dialog itself is fetched; count it in the main list rather than index the
+                // counter arrays with -1, the way updateFiltersReadCounter already does
+                dialogsByFolders.put(did, folderId < 0 || folderId > 1 ? 0 : folderId);
                 if (DialogObject.isEncryptedDialog(did)) {
                     int encryptedChatId = DialogObject.getEncryptedChatId(did);
                     if (!encryptedToLoad.contains(encryptedChatId)) {
