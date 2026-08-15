@@ -1227,6 +1227,10 @@ public class RichHtml {
     }
 
     private static String decode(String s) {
+        return it.belloworld.mercurygram.MgUrlCleaner.cleanText(decodeEntities(s)).toString();
+    }
+
+    private static String decodeEntities(String s) {
         if (s == null) return "";
         if (s.indexOf('&') < 0) return s;
         StringBuilder out = new StringBuilder(s.length());
