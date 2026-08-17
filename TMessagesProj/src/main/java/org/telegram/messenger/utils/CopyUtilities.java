@@ -28,6 +28,8 @@ import org.xml.sax.XMLReader;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class CopyUtilities {
 
@@ -35,8 +37,12 @@ public class CopyUtilities {
     private final static int TYPE_MONO = 1;
     private final static int TYPE_QUOTE = 2;
     private final static int TYPE_COLLAPSE = 3;
+    private final static int TYPE_CODE = 4;
 
     public static Spannable fromHTML(String html) {
+        if (html == null) {
+            return null;
+        }
         Spanned spanned;
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -82,6 +88,8 @@ public class CopyUtilities {
                     } else {
                         entities.add(setEntityStartEnd(new TLRPC.TL_messageEntityPre(), start, end));
                     }
+                } else if (parsedSpan.type == TYPE_CODE) {
+                    entities.add(setEntityStartEnd(new TLRPC.TL_messageEntityCode(), start, end));
                 } else if (parsedSpan.type == TYPE_QUOTE || parsedSpan.type == TYPE_COLLAPSE) {
                     quotes.add(parsedSpan);
                 }
@@ -156,6 +164,11 @@ public class CopyUtilities {
         private ContentHandler wrapped;
         private Editable text;
         private ArrayDeque<Boolean> tagStatus = new ArrayDeque<>();
+        private static final Pattern WHITE_SPACE = Pattern.compile("white-space(?:-collapse)?\\s*:\\s*([a-z-]+)", Pattern.CASE_INSENSITIVE);
+        // Html.fromHtml() collapses whitespace everywhere, even where the source says to keep it
+        private final ArrayDeque<Boolean> keepWhitespace = new ArrayDeque<>();
+        // a </pre> has just ended the line, so a line break right after it adds nothing
+        private boolean afterPre;
 
         private HTMLTagAttributesHandler(TagHandler handler) {
             this.handler = handler;
@@ -168,11 +181,18 @@ public class CopyUtilities {
                 wrapped = xmlReader.getContentHandler();
                 xmlReader.setContentHandler(this);
                 tagStatus.addLast(Boolean.FALSE);
+                keepWhitespace.addLast(Boolean.FALSE);
             }
         }
 
         @Override
         public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
+            keepWhitespace.addLast(keepsWhitespace(localName, attributes));
+            if ("pre".equals(localName)) {
+                endLine();
+            } else if ("p".equals(localName) || "div".equals(localName)) {
+                afterPre = false;
+            }
             boolean isHandled = handler.handleTag(true, localName, text, attributes);
             tagStatus.addLast(isHandled);
             if (!isHandled) {
@@ -182,10 +202,36 @@ public class CopyUtilities {
 
         @Override
         public void endElement(String uri, String localName, String qName) throws SAXException {
-            if (!tagStatus.removeLast()) {
+            keepWhitespace.removeLast();
+            final boolean isHandled = tagStatus.removeLast();
+            if (afterPre && "br".equals(localName)) {
+                afterPre = false;
+                return;
+            }
+            if (!isHandled) {
                 wrapped.endElement(uri, localName, qName);
             }
             handler.handleTag(false, localName, text, null);
+            if ("pre".equals(localName)) {
+                endLine();
+                afterPre = true;
+            }
+        }
+
+        private boolean keepsWhitespace(String tag, Attributes attributes) {
+            final String style = getValue(attributes, "style");
+            final Matcher matcher = style == null ? null : WHITE_SPACE.matcher(style);
+            if (matcher != null && matcher.find()) {
+                final String value = matcher.group(1).toLowerCase();
+                return value.startsWith("pre") || value.equals("break-spaces");
+            }
+            return "pre".equals(tag) || keepWhitespace.getLast();
+        }
+
+        private void endLine() {
+            if (text.length() > 0 && text.charAt(text.length() - 1) != '\n') {
+                text.append('\n');
+            }
         }
 
         @Override
@@ -200,6 +246,9 @@ public class CopyUtilities {
 
         @Override
         public void endDocument() throws SAXException {
+            if (afterPre && text.length() > 0) {
+                text.delete(text.length() - 1, text.length());
+            }
             wrapped.endDocument();
         }
 
@@ -215,6 +264,15 @@ public class CopyUtilities {
 
         @Override
         public void characters(char[] ch, int start, int length) throws SAXException {
+            final String chars = new String(ch, start, length);
+            if (keepWhitespace.getLast()) {
+                text.append(afterPre && chars.startsWith("\n") ? chars.substring(1) : chars);
+                afterPre = false;
+                return;
+            }
+            if (!chars.trim().isEmpty()) {
+                afterPre = false;
+            }
             wrapped.characters(ch, start, length);
         }
 
@@ -284,6 +342,30 @@ public class CopyUtilities {
                     if (obj != null) {
                         int where = output.getSpanStart(obj);
                         output.removeSpan(obj);
+                        while (output.length() > where && output.charAt(output.length() - 1) == '\n') {
+                            output.delete(output.length() - 1, output.length());
+                        }
+                        while (output.length() > where && output.charAt(where) == '\n') {
+                            output.delete(where, where + 1);
+                        }
+                        if (where != output.length()) {
+                            output.setSpan(obj, where, output.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        }
+                        return true;
+                    }
+                }
+            } else if (tag.equals("code")) {
+                if (opening) {
+                    if (getLast(output, ParsedSpan.class, TYPE_MONO) != null) {
+                        return false;
+                    }
+                    output.setSpan(new ParsedSpan(TYPE_CODE), output.length(), output.length(), Spanned.SPAN_MARK_MARK);
+                    return true;
+                } else {
+                    ParsedSpan obj = getLast(output, ParsedSpan.class, TYPE_CODE);
+                    if (obj != null) {
+                        int where = output.getSpanStart(obj);
+                        output.removeSpan(obj);
                         if (where != output.length()) {
                             output.setSpan(obj, where, output.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
                         }
@@ -294,6 +376,7 @@ public class CopyUtilities {
                 if (opening) {
                     final String className = HTMLTagAttributesHandler.getValue(attributes, "class");
                     final boolean collapsed = HTMLTagAttributesHandler.getValue(attributes, "data-collapsed") != null
+                            || HTMLTagAttributesHandler.getValue(attributes, "collapsed") != null
                             || className != null && className.contains("telegram-collapsed-quote");
                     output.setSpan(new ParsedSpan(collapsed ? TYPE_COLLAPSE : TYPE_QUOTE), output.length(), output.length(), Spanned.SPAN_MARK_MARK);
                     return true;
