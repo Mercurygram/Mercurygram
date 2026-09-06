@@ -82,6 +82,7 @@ import java.util.function.Consumer;
 
 import me.vkryl.core.BitwiseUtils;
 
+import it.belloworld.mercurygram.folders.MgFolderSync;
 import it.belloworld.mercurygram.folders.MgFolders;
 
 public class MessagesStorage extends BaseController {
@@ -3025,6 +3026,7 @@ public class MessagesStorage extends BaseController {
                 getUserConfig().setTotalDialogsCount(a, 0);
             }
             getUserConfig().clearFilters();
+            MgFolderSync.onStorageReset(currentAccount); // Mercurygram: re-import the folders wiped here
             getUserConfig().clearPinnedDialogsLoaded();
 
             getNotificationCenter().postNotificationName(NotificationCenter.didClearDatabase);
