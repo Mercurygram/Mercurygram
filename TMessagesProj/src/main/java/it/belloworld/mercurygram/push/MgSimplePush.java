@@ -71,6 +71,7 @@ public final class MgSimplePush {
         if (SharedConfig.pushAuthKey == null) {
             SharedConfig.pushAuthKey = new byte[256];
             Utilities.random.nextBytes(SharedConfig.pushAuthKey);
+            SharedConfig.pushAuthKeyId = null; // cached from the old key otherwise
             SharedConfig.saveConfig();
         }
         TLMethod_account_registerDevice req = new TLMethod_account_registerDevice();
