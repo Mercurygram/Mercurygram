@@ -579,13 +579,13 @@ public class MessagesController extends BaseController implements NotificationCe
     public int transcribeButtonPressed;
 
     public boolean starsPurchaseAvailable() {
-        return !config.starsLocked.get();
+        return !config.starsLocked.get() && !BuildVars.IS_BILLING_UNAVAILABLE;
     }
     public boolean premiumFeaturesBlocked() {
         return config.premiumLocked.get() && !getUserConfig().isPremium();
     }
     public boolean premiumPurchaseBlocked() {
-        return config.premiumLocked.get();
+        return config.premiumLocked.get() || BuildVars.IS_BILLING_UNAVAILABLE;
     }
 
 
