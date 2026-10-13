@@ -288,7 +288,7 @@ task patchNativeSources {
                 'TMessagesProj/jni/td',
                 'TMessagesProj/jni/whisper'
         }
-        for (script in ['patch_dav1d.sh', 'patch_td.sh', 'patch_tinyasr.sh']) {
+        for (script in ['patch_dav1d.sh', 'patch_td.sh', 'patch_tinyasr.sh', 'patch_tgcalls.sh']) {
             exec {
                 workingDir "${projectDir}/jni"
                 commandLine 'bash', script
