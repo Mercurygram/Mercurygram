@@ -1405,8 +1405,10 @@ public class DictationController implements DictationRecognizer.Listener, Dictat
 
     // Mercurygram: the styles send the dictated draft to Telegram's AI, so they follow
     // "Disable AI text editor": no styles island, no styles menu, no request.
+    // Never for a vault note either.
     private boolean mgAiOff() {
-        return org.telegram.messenger.UserConfig.getInstance(host.getCurrentAccount()).mg.disableAiEditor;
+        return org.telegram.messenger.UserConfig.getInstance(host.getCurrentAccount()).mg.disableAiEditor
+            || it.belloworld.mercurygram.vault.MgVault.isVaultDialog(host.getCurrentAccount(), host.getDialogId());
     }
 
     private void apply(DictationAi.Style style) {

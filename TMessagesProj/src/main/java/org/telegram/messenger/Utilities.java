@@ -78,6 +78,8 @@ public class Utilities {
     public native static long getLastUsageFileTime(String path);
     public native static void clearDir(String path, int docType, long time, boolean subdirs);
     private native static int pbkdf2(byte[] password, byte[] salt, byte[] dst, int iterations);
+    // Mercurygram encrypted vault (MgVaultCrypto): returns 1 on success.
+    public native static int scrypt(byte[] password, byte[] salt, long n, int r, int p, long maxMem, byte[] dst);
     public static native void stackBlurBitmap(Bitmap bitmap, int radius);
     public static native boolean drawDitheredGradient(Bitmap bitmap, int[] colors, int startX, int startY, int endX, int endY);
 //    public static native int saveProgressiveJpeg(Bitmap bitmap, int width, int height, int stride, int quality, String path);

@@ -276,4 +276,27 @@
     <string name="MercurygramQrLogin">Log in by QR code</string>
     <string name="MercurygramQrLoginInfo">Open Telegram on a phone where you are already logged in, go to Settings &gt; Devices and scan this code.</string>
     <string name="MercurygramGoToFirstMessage">Go to first message</string>
+    <string name="MercurygramVault">Encrypted vault</string>
+    <string name="MercurygramVaultNone">Not set up</string>
+    <string name="MercurygramVaultLocked">Locked</string>
+    <string name="MercurygramVaultUnlocked">Unlocked</string>
+    <string name="MercurygramVaultAbout">A private channel whose notes only your devices can read. Telegram still sees that it exists, its title, how many notes it holds, when they were sent or edited and how long they are, but not what they say. Text only. If you lose the passphrase, the notes are gone for good.</string>
+    <string name="MercurygramVaultCreateTitle">Create encrypted vault</string>
+    <string name="MercurygramVaultCreateAbout">Choose a passphrase. You type it once on each device. It cannot be recovered: if you lose it, the notes are lost for good.</string>
+    <string name="MercurygramVaultPassphrase">Passphrase</string>
+    <string name="MercurygramVaultPassphraseRepeat">Repeat passphrase</string>
+    <string name="MercurygramVaultCreate">Create</string>
+    <string name="MercurygramVaultUnlockTitle">Unlock vault</string>
+    <string name="MercurygramVaultUnlockAbout">Type the passphrase of your encrypted vault.</string>
+    <string name="MercurygramVaultUnlock">Unlock</string>
+    <string name="MercurygramVaultWrong">Wrong passphrase.</string>
+    <string name="MercurygramVaultMismatch">The passphrases do not match.</string>
+    <string name="MercurygramVaultTooShort">Use at least 8 characters.</string>
+    <string name="MercurygramVaultFailed">Could not reach the vault. Try again.</string>
+    <string name="MercurygramVaultLock">Lock on this device</string>
+    <string name="MercurygramVaultLockedNote">🔒 Encrypted note</string>
+    <string name="MercurygramVaultLockedSend">Unlock the vault to send notes.</string>
+    <string name="MercurygramVaultTextOnly">Only text can be sent to the encrypted vault.</string>
+    <string name="MercurygramVaultTooLong">Too long to edit as one note.</string>
+    <string name="MercurygramVaultSearching">Looking for your vault…</string>
 </resources>

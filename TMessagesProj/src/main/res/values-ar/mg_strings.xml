@@ -276,4 +276,27 @@
     <string name="MercurygramQrLogin">تسجيل الدخول برمز QR</string>
     <string name="MercurygramQrLoginInfo">افتح تيليجرام على هاتف سجّلت الدخول فيه مسبقًا، وانتقل إلى الإعدادات &gt; الأجهزة وامسح هذا الرمز.</string>
     <string name="MercurygramGoToFirstMessage">الانتقال إلى أول رسالة</string>
+    <string name="MercurygramVault">خزنة مشفّرة</string>
+    <string name="MercurygramVaultNone">غير مُعدّة</string>
+    <string name="MercurygramVaultLocked">مقفلة</string>
+    <string name="MercurygramVaultUnlocked">غير مقفلة</string>
+    <string name="MercurygramVaultAbout">قناة خاصة لا يستطيع قراءة ملاحظاتها إلا أجهزتك. لا يزال Telegram يرى أنها موجودة وعنوانها وعدد الملاحظات فيها ومتى أُرسلت أو عُدّلت وطولها، لكن ليس محتواها. نص فقط. إذا فقدت عبارة المرور، فستضيع الملاحظات إلى الأبد.</string>
+    <string name="MercurygramVaultCreateTitle">إنشاء خزنة مشفّرة</string>
+    <string name="MercurygramVaultCreateAbout">اختر عبارة مرور. تكتبها مرة واحدة على كل جهاز. لا يمكن استعادتها: إذا فقدتها، فستضيع الملاحظات إلى الأبد.</string>
+    <string name="MercurygramVaultPassphrase">عبارة المرور</string>
+    <string name="MercurygramVaultPassphraseRepeat">أعد كتابة عبارة المرور</string>
+    <string name="MercurygramVaultCreate">إنشاء</string>
+    <string name="MercurygramVaultUnlockTitle">فتح قفل الخزنة</string>
+    <string name="MercurygramVaultUnlockAbout">اكتب عبارة المرور لخزنتك المشفّرة.</string>
+    <string name="MercurygramVaultUnlock">فتح القفل</string>
+    <string name="MercurygramVaultWrong">عبارة مرور خاطئة.</string>
+    <string name="MercurygramVaultMismatch">عبارتا المرور غير متطابقتين.</string>
+    <string name="MercurygramVaultTooShort">استخدم 8 أحرف على الأقل.</string>
+    <string name="MercurygramVaultFailed">تعذّر الوصول إلى الخزنة. حاول مرة أخرى.</string>
+    <string name="MercurygramVaultLock">قفل على هذا الجهاز</string>
+    <string name="MercurygramVaultLockedNote">🔒 ملاحظة مشفّرة</string>
+    <string name="MercurygramVaultLockedSend">افتح قفل الخزنة لإرسال الملاحظات.</string>
+    <string name="MercurygramVaultTextOnly">يمكن إرسال النص فقط إلى الخزنة المشفّرة.</string>
+    <string name="MercurygramVaultTooLong">أطول من أن تُعدّل كملاحظة واحدة.</string>
+    <string name="MercurygramVaultSearching">جارٍ البحث عن خزنتك…</string>
 </resources>
