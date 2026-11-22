@@ -45,6 +45,10 @@ public class MgAccountConfig {
     public String folderEmoticons = "";
     /** Pinned chats of the All chats list, top first (see MgPins). */
     public final ArrayList<Long> mainPins = new ArrayList<>();
+    /** The encrypted vault channel of this account, 0 when unknown here (see MgVault). */
+    public long vaultChannelId = 0;
+    /** The vault key, wrapped by an Android Keystore key; empty while locked (see MgVault). */
+    public String vaultKey = "";
 
     /**
      * Whether {@code draftMessage} may go to the server. An empty draft carries no
@@ -102,6 +106,8 @@ public class MgAccountConfig {
         editor.putInt("folderSyncUpdated", folderSyncUpdated);
         editor.putString("folderEmoticons", folderEmoticons);
         editor.putString("mainPins", TextUtils.join(",", mainPins));
+        editor.putLong("vaultChannelId", vaultChannelId);
+        editor.putString("vaultKey", vaultKey);
         editor.putBoolean("mgReducedTrackingExhausted", mgReducedTrackingExhausted);
     }
 
@@ -139,6 +145,8 @@ public class MgAccountConfig {
             }
         }
         mgReducedTrackingExhausted = preferences.getBoolean("mgReducedTrackingExhausted", false);
+        vaultChannelId = preferences.getLong("vaultChannelId", 0);
+        vaultKey = preferences.getString("vaultKey", "");
     }
 
     public void reset() {
@@ -169,5 +177,7 @@ public class MgAccountConfig {
         folderEmoticons = "";
         mainPins.clear();
         mgReducedTrackingExhausted = false;
+        vaultChannelId = 0;
+        vaultKey = "";
     }
 }

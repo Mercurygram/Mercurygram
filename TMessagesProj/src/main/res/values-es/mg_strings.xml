@@ -276,4 +276,27 @@
     <string name="MercurygramQrLogin">Iniciar sesión con código QR</string>
     <string name="MercurygramQrLoginInfo">Abre Telegram en un teléfono donde ya hayas iniciado sesión, ve a Ajustes &gt; Dispositivos y escanea este código.</string>
     <string name="MercurygramGoToFirstMessage">Ir al primer mensaje</string>
+    <string name="MercurygramVault">Bóveda cifrada</string>
+    <string name="MercurygramVaultNone">No configurada</string>
+    <string name="MercurygramVaultLocked">Bloqueada</string>
+    <string name="MercurygramVaultUnlocked">Desbloqueada</string>
+    <string name="MercurygramVaultAbout">Un canal privado cuyas notas solo pueden leer tus dispositivos. Telegram sigue viendo que existe, su título, cuántas notas contiene, cuándo se enviaron o editaron y cuánto miden, pero no lo que dicen. Solo texto. Si pierdes la frase de contraseña, las notas se pierden para siempre.</string>
+    <string name="MercurygramVaultCreateTitle">Crear bóveda cifrada</string>
+    <string name="MercurygramVaultCreateAbout">Elige una frase de contraseña. La escribes una vez en cada dispositivo. No se puede recuperar: si la pierdes, las notas se pierden para siempre.</string>
+    <string name="MercurygramVaultPassphrase">Frase de contraseña</string>
+    <string name="MercurygramVaultPassphraseRepeat">Repite la frase de contraseña</string>
+    <string name="MercurygramVaultCreate">Crear</string>
+    <string name="MercurygramVaultUnlockTitle">Desbloquear bóveda</string>
+    <string name="MercurygramVaultUnlockAbout">Escribe la frase de contraseña de tu bóveda cifrada.</string>
+    <string name="MercurygramVaultUnlock">Desbloquear</string>
+    <string name="MercurygramVaultWrong">Frase de contraseña incorrecta.</string>
+    <string name="MercurygramVaultMismatch">Las frases de contraseña no coinciden.</string>
+    <string name="MercurygramVaultTooShort">Usa al menos 8 caracteres.</string>
+    <string name="MercurygramVaultFailed">No se pudo acceder a la bóveda. Inténtalo de nuevo.</string>
+    <string name="MercurygramVaultLock">Bloquear en este dispositivo</string>
+    <string name="MercurygramVaultLockedNote">🔒 Nota cifrada</string>
+    <string name="MercurygramVaultLockedSend">Desbloquea la bóveda para enviar notas.</string>
+    <string name="MercurygramVaultTextOnly">Solo se puede enviar texto a la bóveda cifrada.</string>
+    <string name="MercurygramVaultTooLong">Demasiado larga para editarla como una sola nota.</string>
+    <string name="MercurygramVaultSearching">Buscando tu bóveda…</string>
 </resources>
