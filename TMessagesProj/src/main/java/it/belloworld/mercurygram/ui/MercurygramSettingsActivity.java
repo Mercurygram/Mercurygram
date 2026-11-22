@@ -33,6 +33,8 @@ import it.belloworld.mercurygram.MgMessageHistory;
 import it.belloworld.mercurygram.MgUpdateChecker;
 import it.belloworld.mercurygram.push.MgEmbeddedFcmDistributor;
 import it.belloworld.mercurygram.transcribe.MgWhisperModel;
+import it.belloworld.mercurygram.vault.MgVault;
+import it.belloworld.mercurygram.vault.MgVaultDialogs;
 
 public class MercurygramSettingsActivity extends UniversalFragment {
 
@@ -71,6 +73,8 @@ public class MercurygramSettingsActivity extends UniversalFragment {
     private static final int ID_DISABLE_PROXIMITY_SENSOR = 65;
     private static final int ID_ACCOUNT_ORDER = 66;
     private static final int ID_SECRET_CHAT_ACCESSIBILITY = 67;
+    private static final int ID_VAULT = 68;
+    private static final int ID_VAULT_LOCK = 69;
 
     @Override
     protected CharSequence getTitle() {
@@ -230,6 +234,16 @@ public class MercurygramSettingsActivity extends UniversalFragment {
                 .setChecked(getUserConfig().mg.secretChatAccessibility));
         items.add(UItem.asShadow(LocaleController.getString(R.string.MercurygramSecretChatAccessibilityAbout)));
 
+        boolean vaultUnlocked = MgVault.isUnlocked(currentAccount);
+        items.add(UItem.asButton(ID_VAULT, LocaleController.getString(R.string.MercurygramVault),
+                LocaleController.getString(vaultUnlocked ? R.string.MercurygramVaultUnlocked
+                        : MgVault.channelId(currentAccount) != 0 ? R.string.MercurygramVaultLocked
+                        : R.string.MercurygramVaultNone)));
+        if (vaultUnlocked) {
+            items.add(UItem.asButton(ID_VAULT_LOCK, LocaleController.getString(R.string.MercurygramVaultLock)));
+        }
+        items.add(UItem.asShadow(LocaleController.getString(R.string.MercurygramVaultAbout)));
+
         items.add(UItem.asButton(ID_TRANSLATION,
                 LocaleController.getString(R.string.MercurygramTranslationSettings),
                 translationModeShortLabel()));
@@ -292,6 +306,13 @@ public class MercurygramSettingsActivity extends UniversalFragment {
                 break;
             case ID_ACCOUNT_ORDER:
                 presentFragment(new MgAccountOrderActivity());
+                break;
+            case ID_VAULT:
+                MgVaultDialogs.openOrSetUp(this);
+                break;
+            case ID_VAULT_LOCK:
+                MgVault.lock(currentAccount);
+                refreshList();
                 break;
             case ID_MESSAGE_DETAILS_MENU:
                 getUserConfig().mg.messageDetailsMenu = !getUserConfig().mg.messageDetailsMenu;

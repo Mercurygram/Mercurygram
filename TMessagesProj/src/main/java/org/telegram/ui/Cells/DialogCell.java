@@ -6121,7 +6121,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 }
             }
         } else if (message.messageOwner.message != null) {
-            CharSequence mess = message.messageOwner.message;
+            CharSequence mess = it.belloworld.mercurygram.vault.MgVault.text(message);
             if (message.hasHighlightedWords()) {
                 if (message.messageTrimmedToHighlight != null) {
                     mess = message.messageTrimmedToHighlight;

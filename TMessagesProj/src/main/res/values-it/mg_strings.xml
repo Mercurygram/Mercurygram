@@ -276,4 +276,27 @@
     <string name="MercurygramQrLogin">Accedi con codice QR</string>
     <string name="MercurygramQrLoginInfo">Apri Telegram su un telefono dove hai già effettuato l\'accesso, vai in Impostazioni &gt; Dispositivi e scansiona questo codice.</string>
     <string name="MercurygramGoToFirstMessage">Vai al primo messaggio</string>
+    <string name="MercurygramVault">Archivio cifrato</string>
+    <string name="MercurygramVaultNone">Non configurato</string>
+    <string name="MercurygramVaultLocked">Bloccato</string>
+    <string name="MercurygramVaultUnlocked">Sbloccato</string>
+    <string name="MercurygramVaultAbout">Un canale privato le cui note possono essere lette solo dai tuoi dispositivi. Telegram vede comunque che esiste, il suo titolo, quante note contiene, quando sono state inviate o modificate e quanto sono lunghe, ma non cosa dicono. Solo testo. Se perdi la passphrase, le note sono perse per sempre.</string>
+    <string name="MercurygramVaultCreateTitle">Crea archivio cifrato</string>
+    <string name="MercurygramVaultCreateAbout">Scegli una passphrase. La digiti una volta su ogni dispositivo. Non può essere recuperata: se la perdi, le note sono perse per sempre.</string>
+    <string name="MercurygramVaultPassphrase">Passphrase</string>
+    <string name="MercurygramVaultPassphraseRepeat">Ripeti la passphrase</string>
+    <string name="MercurygramVaultCreate">Crea</string>
+    <string name="MercurygramVaultUnlockTitle">Sblocca archivio</string>
+    <string name="MercurygramVaultUnlockAbout">Digita la passphrase del tuo archivio cifrato.</string>
+    <string name="MercurygramVaultUnlock">Sblocca</string>
+    <string name="MercurygramVaultWrong">Passphrase errata.</string>
+    <string name="MercurygramVaultMismatch">Le passphrase non coincidono.</string>
+    <string name="MercurygramVaultTooShort">Usa almeno 8 caratteri.</string>
+    <string name="MercurygramVaultFailed">Impossibile raggiungere l\'archivio. Riprova.</string>
+    <string name="MercurygramVaultLock">Blocca su questo dispositivo</string>
+    <string name="MercurygramVaultLockedNote">🔒 Nota cifrata</string>
+    <string name="MercurygramVaultLockedSend">Sblocca l\'archivio per inviare note.</string>
+    <string name="MercurygramVaultTextOnly">Nell\'archivio cifrato si può inviare solo testo.</string>
+    <string name="MercurygramVaultTooLong">Troppo lunga per essere modificata come una sola nota.</string>
+    <string name="MercurygramVaultSearching">Ricerca dell\'archivio…</string>
 </resources>
