@@ -276,4 +276,27 @@
     <string name="MercurygramQrLogin">Увійти за QR-кодом</string>
     <string name="MercurygramQrLoginInfo">Відкрийте Telegram на телефоні, де ви вже увійшли, перейдіть у Налаштування &gt; Пристрої та відскануйте цей код.</string>
     <string name="MercurygramGoToFirstMessage">До першого повідомлення</string>
+    <string name="MercurygramVault">Зашифроване сховище</string>
+    <string name="MercurygramVaultNone">Не налаштовано</string>
+    <string name="MercurygramVaultLocked">Заблоковано</string>
+    <string name="MercurygramVaultUnlocked">Розблоковано</string>
+    <string name="MercurygramVaultAbout">Приватний канал, нотатки в якому можуть прочитати лише ваші пристрої. Telegram і далі бачить, що він існує, його назву, скільки в ньому нотаток, коли їх надіслано чи змінено та їхню довжину, але не їхній зміст. Лише текст. Якщо ви втратите кодову фразу, нотатки буде втрачено назавжди.</string>
+    <string name="MercurygramVaultCreateTitle">Створити зашифроване сховище</string>
+    <string name="MercurygramVaultCreateAbout">Придумайте кодову фразу. Її треба ввести один раз на кожному пристрої. Відновити її неможливо: якщо ви її втратите, нотатки буде втрачено назавжди.</string>
+    <string name="MercurygramVaultPassphrase">Кодова фраза</string>
+    <string name="MercurygramVaultPassphraseRepeat">Повторіть кодову фразу</string>
+    <string name="MercurygramVaultCreate">Створити</string>
+    <string name="MercurygramVaultUnlockTitle">Розблокувати сховище</string>
+    <string name="MercurygramVaultUnlockAbout">Введіть кодову фразу вашого зашифрованого сховища.</string>
+    <string name="MercurygramVaultUnlock">Розблокувати</string>
+    <string name="MercurygramVaultWrong">Неправильна кодова фраза.</string>
+    <string name="MercurygramVaultMismatch">Кодові фрази не збігаються.</string>
+    <string name="MercurygramVaultTooShort">Використайте щонайменше 8 символів.</string>
+    <string name="MercurygramVaultFailed">Не вдалося зв\'язатися зі сховищем. Спробуйте ще раз.</string>
+    <string name="MercurygramVaultLock">Заблокувати на цьому пристрої</string>
+    <string name="MercurygramVaultLockedNote">🔒 Зашифрована нотатка</string>
+    <string name="MercurygramVaultLockedSend">Розблокуйте сховище, щоб надсилати нотатки.</string>
+    <string name="MercurygramVaultTextOnly">До зашифрованого сховища можна надсилати лише текст.</string>
+    <string name="MercurygramVaultTooLong">Задовго, щоб змінити як одну нотатку.</string>
+    <string name="MercurygramVaultSearching">Пошук сховища…</string>
 </resources>
