@@ -98,6 +98,25 @@ JNIEXPORT jint Java_org_telegram_messenger_Utilities_pbkdf2(JNIEnv *env, jclass 
     return result;
 }
 
+// Mercurygram encrypted vault: scrypt from BoringSSL. max_mem is passed by
+// the caller because the default (32 MiB) refuses the vault's N = 2^17, r = 8.
+JNIEXPORT jint Java_org_telegram_messenger_Utilities_scrypt(JNIEnv *env, jclass class, jbyteArray password, jbyteArray salt, jlong n, jint r, jint p, jlong maxMem, jbyteArray dst) {
+    jbyte *passwordBuff = (*env)->GetByteArrayElements(env, password, NULL);
+    size_t passwordLength = (size_t) (*env)->GetArrayLength(env, password);
+    jbyte *saltBuff = (*env)->GetByteArrayElements(env, salt, NULL);
+    size_t saltLength = (size_t) (*env)->GetArrayLength(env, salt);
+    jbyte *dstBuff = (*env)->GetByteArrayElements(env, dst, NULL);
+    size_t dstLength = (size_t) (*env)->GetArrayLength(env, dst);
+
+    int result = EVP_PBE_scrypt((const char *) passwordBuff, passwordLength, (const uint8_t *) saltBuff, saltLength, (uint64_t) n, (uint64_t) r, (uint64_t) p, (size_t) maxMem, (uint8_t *) dstBuff, dstLength);
+
+    (*env)->ReleaseByteArrayElements(env, password, passwordBuff, JNI_ABORT);
+    (*env)->ReleaseByteArrayElements(env, salt, saltBuff, JNI_ABORT);
+    (*env)->ReleaseByteArrayElements(env, dst, dstBuff, 0);
+
+    return result;
+}
+
 JNIEXPORT void Java_org_telegram_messenger_Utilities_aesCtrDecryption(JNIEnv *env, jclass class, jobject buffer, jbyteArray key, jbyteArray iv, jint offset, jint length) {
     jbyte *what = (*env)->GetDirectBufferAddress(env, buffer) + offset;
     unsigned char *keyBuff = (unsigned char *)(*env)->GetByteArrayElements(env, key, NULL);

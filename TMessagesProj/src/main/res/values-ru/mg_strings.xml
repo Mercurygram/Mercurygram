@@ -276,4 +276,27 @@
     <string name="MercurygramQrLogin">Войти по QR-коду</string>
     <string name="MercurygramQrLoginInfo">Откройте Telegram на телефоне, где вы уже вошли, перейдите в Настройки &gt; Устройства и отсканируйте этот код.</string>
     <string name="MercurygramGoToFirstMessage">К первому сообщению</string>
+    <string name="MercurygramVault">Зашифрованное хранилище</string>
+    <string name="MercurygramVaultNone">Не настроено</string>
+    <string name="MercurygramVaultLocked">Заблокировано</string>
+    <string name="MercurygramVaultUnlocked">Разблокировано</string>
+    <string name="MercurygramVaultAbout">Приватный канал, заметки в котором могут прочитать только ваши устройства. Telegram по-прежнему видит, что он существует, его название, сколько в нём заметок, когда они были отправлены или изменены и их длину, но не их содержание. Только текст. Если вы потеряете кодовую фразу, заметки будут утеряны навсегда.</string>
+    <string name="MercurygramVaultCreateTitle">Создать зашифрованное хранилище</string>
+    <string name="MercurygramVaultCreateAbout">Придумайте кодовую фразу. Её нужно ввести один раз на каждом устройстве. Восстановить её нельзя: если вы её потеряете, заметки будут утеряны навсегда.</string>
+    <string name="MercurygramVaultPassphrase">Кодовая фраза</string>
+    <string name="MercurygramVaultPassphraseRepeat">Повторите кодовую фразу</string>
+    <string name="MercurygramVaultCreate">Создать</string>
+    <string name="MercurygramVaultUnlockTitle">Разблокировать хранилище</string>
+    <string name="MercurygramVaultUnlockAbout">Введите кодовую фразу вашего зашифрованного хранилища.</string>
+    <string name="MercurygramVaultUnlock">Разблокировать</string>
+    <string name="MercurygramVaultWrong">Неверная кодовая фраза.</string>
+    <string name="MercurygramVaultMismatch">Кодовые фразы не совпадают.</string>
+    <string name="MercurygramVaultTooShort">Используйте не менее 8 символов.</string>
+    <string name="MercurygramVaultFailed">Не удалось связаться с хранилищем. Попробуйте ещё раз.</string>
+    <string name="MercurygramVaultLock">Заблокировать на этом устройстве</string>
+    <string name="MercurygramVaultLockedNote">🔒 Зашифрованная заметка</string>
+    <string name="MercurygramVaultLockedSend">Разблокируйте хранилище, чтобы отправлять заметки.</string>
+    <string name="MercurygramVaultTextOnly">В зашифрованное хранилище можно отправлять только текст.</string>
+    <string name="MercurygramVaultTooLong">Слишком длинно, чтобы изменить как одну заметку.</string>
+    <string name="MercurygramVaultSearching">Поиск хранилища…</string>
 </resources>

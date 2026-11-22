@@ -1927,6 +1927,9 @@ public class ChatObject {
         if (chat == null) {
             return true;
         }
+        if (it.belloworld.mercurygram.vault.MgVault.forbidsAction(chat, action)) {
+            return false;
+        }
         if (canUserDoAdminAction(chat, action)) {
             return true;
         }

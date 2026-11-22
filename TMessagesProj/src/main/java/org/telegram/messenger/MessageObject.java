@@ -206,6 +206,11 @@ public class MessageObject {
     private boolean emojiAnimatedStickerLoading;
     public String emojiAnimatedStickerColor;
     public CharSequence messageText;
+    // Mercurygram encrypted vault: the note this ciphertext holds, or the locked
+    // placeholder, in memory only (see MgVault). messageOwner keeps the ciphertext,
+    // so the local database never sees the plaintext.
+    public String mgVaultText;
+    public ArrayList<TLRPC.MessageEntity> mgVaultEntities;
     public CharSequence messageTextShort;
     public CharSequence messageTextForReply;
     public CharSequence linkDescription;
@@ -2112,6 +2117,7 @@ public class MessageObject {
             fromUser = getUser(users, sUsers, message.from_id.user_id);
         }
 
+        it.belloworld.mercurygram.vault.MgVault.decrypt(this);
         applySavedTranscription(message);
         updateMessageText(users, chats, sUsers, sChats);
         setType();
@@ -3981,7 +3987,7 @@ public class MessageObject {
     public void applyNewText() {
         translated = false;
         summarized = false;
-        applyNewText(messageOwner.message);
+        applyNewText(mgVaultText != null ? mgVaultText : messageOwner.message);
     }
 
     public void applyNewText(CharSequence text) {
@@ -6369,6 +6375,8 @@ public class MessageObject {
                         }
                     }
                 }
+            } else if (mgVaultText != null) {
+                messageText = mgVaultText;
             } else {
                 if (messageOwner.message != null) {
                     try {
@@ -8414,7 +8422,7 @@ public class MessageObject {
                 return messageOwner.translatedText != null ? messageOwner.translatedText.entities : null;
             }
         }
-        return messageOwner.entities;
+        return mgVaultText != null ? mgVaultEntities : messageOwner.entities;
     }
 
     public Spannable replaceAnimatedEmoji(CharSequence text, Paint.FontMetricsInt fontMetricsInt) {
@@ -14157,7 +14165,8 @@ public class MessageObject {
     }
 
     public CharSequence getMessageTextToTranslate(GroupedMessages groupedMessages, int[] messageIdToTranslate) {
-        if (translated || isRestrictedMessage) {
+        // A vault note never goes to a translation service in the clear.
+        if (translated || isRestrictedMessage || mgVaultText != null) {
             return null;
         }
         if (summarized) {

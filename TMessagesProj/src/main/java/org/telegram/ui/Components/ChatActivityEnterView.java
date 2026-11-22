@@ -9196,8 +9196,10 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private boolean shownAiButton;
     private void showAiButton(boolean show_) {
+        // The AI editor sends the draft to Telegram: never for a vault note.
         final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()) // [DICTATION] the styles island replaces it
-            && !UserConfig.getInstance(currentAccount).mg.disableAiEditor && !isAgentModelBarShown(); // [AGENT-MODEL] the text goes over the whole field
+            && !UserConfig.getInstance(currentAccount).mg.disableAiEditor
+            && !it.belloworld.mercurygram.vault.MgVault.isVaultDialog(currentAccount, dialog_id) && !isAgentModelBarShown(); // [AGENT-MODEL] the text goes over the whole field
 
         if (shownAiButton == show) return;
         if (show) {
@@ -12354,6 +12356,10 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     protected boolean sendMessageInternal(boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars, boolean allowConfirm) {
         final boolean allowConfirmFinal = allowConfirm && !animatorEphemeralMessageVisibility.getValue();
+        // A locked encrypted vault cannot send: keep the text in the field.
+        if (it.belloworld.mercurygram.vault.MgVault.refusesLockedSend(currentAccount, dialog_id)) {
+            return false;
+        }
 
         final Runnable send = () -> {
             if (slowModeTimer == Integer.MAX_VALUE && !isInScheduleMode()) {
@@ -16315,7 +16321,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
                 fontMetricsInt = paint.getFontMetricsInt();
 
-                ArrayList<TLRPC.MessageEntity> entities = editingMessageObject.messageOwner.entities;
+                // A vault note keeps its entities next to the plaintext, not in messageOwner.
+                ArrayList<TLRPC.MessageEntity> entities = editingMessageObject.mgVaultText != null ? editingMessageObject.mgVaultEntities : editingMessageObject.messageOwner.entities;
                 textToSetWithKeyboard = applyMessageEntities(entities, editingText, fontMetricsInt);
             } else {
                 textToSetWithKeyboard = "";
