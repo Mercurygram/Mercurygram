@@ -276,4 +276,27 @@
     <string name="MercurygramQrLogin">QR 코드로 로그인</string>
     <string name="MercurygramQrLoginInfo">이미 로그인된 휴대폰에서 텔레그램을 열고 설정 &gt; 기기로 이동해 이 코드를 스캔하세요.</string>
     <string name="MercurygramGoToFirstMessage">첫 메시지로 이동</string>
+    <string name="MercurygramVault">암호화된 보관함</string>
+    <string name="MercurygramVaultNone">설정 안 됨</string>
+    <string name="MercurygramVaultLocked">잠김</string>
+    <string name="MercurygramVaultUnlocked">잠금 해제됨</string>
+    <string name="MercurygramVaultAbout">내 기기만 메모를 읽을 수 있는 비공개 채널입니다. Telegram은 채널이 있다는 사실, 제목, 메모 개수, 메모를 보내거나 수정한 시간과 길이는 여전히 볼 수 있지만 내용은 볼 수 없습니다. 텍스트만 지원합니다. 암호 문구를 잃어버리면 메모는 영원히 사라집니다.</string>
+    <string name="MercurygramVaultCreateTitle">암호화된 보관함 만들기</string>
+    <string name="MercurygramVaultCreateAbout">암호 문구를 정하세요. 기기마다 한 번씩 입력합니다. 복구할 수 없으므로 잃어버리면 메모가 영원히 사라집니다.</string>
+    <string name="MercurygramVaultPassphrase">암호 문구</string>
+    <string name="MercurygramVaultPassphraseRepeat">암호 문구 다시 입력</string>
+    <string name="MercurygramVaultCreate">만들기</string>
+    <string name="MercurygramVaultUnlockTitle">보관함 잠금 해제</string>
+    <string name="MercurygramVaultUnlockAbout">암호화된 보관함의 암호 문구를 입력하세요.</string>
+    <string name="MercurygramVaultUnlock">잠금 해제</string>
+    <string name="MercurygramVaultWrong">암호 문구가 틀렸습니다.</string>
+    <string name="MercurygramVaultMismatch">암호 문구가 일치하지 않습니다.</string>
+    <string name="MercurygramVaultTooShort">8자 이상 입력하세요.</string>
+    <string name="MercurygramVaultFailed">보관함에 연결할 수 없습니다. 다시 시도하세요.</string>
+    <string name="MercurygramVaultLock">이 기기에서 잠그기</string>
+    <string name="MercurygramVaultLockedNote">🔒 암호화된 메모</string>
+    <string name="MercurygramVaultLockedSend">메모를 보내려면 보관함 잠금을 해제하세요.</string>
+    <string name="MercurygramVaultTextOnly">암호화된 보관함에는 텍스트만 보낼 수 있습니다.</string>
+    <string name="MercurygramVaultTooLong">너무 길어서 하나의 메모로 수정할 수 없습니다.</string>
+    <string name="MercurygramVaultSearching">보관함을 찾는 중…</string>
 </resources>

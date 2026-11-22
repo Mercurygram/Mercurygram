@@ -2247,6 +2247,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (messages == null || messages.isEmpty()) {
             return 0;
         }
+        // A forward would reach the encrypted vault in the clear.
+        if (it.belloworld.mercurygram.vault.MgVault.refuses(currentAccount, peer)) {
+            return 0;
+        }
         int sendResult = 0;
         long myId = getUserConfig().getClientUserId();
         boolean isChannel = false;
@@ -3063,6 +3067,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (messageObject == null) {
             return;
         }
+        // Media and its caption would reach the encrypted vault in the clear.
+        if (it.belloworld.mercurygram.vault.MgVault.refuses(currentAccount, messageObject.getDialogId())) {
+            return;
+        }
         if (params == null) {
             params = new HashMap<>();
         }
@@ -3630,6 +3638,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 req.schedule_repeat_period = scheduleRepeatPeriod;
                 req.flags |= TLObject.FLAG_18;
             }
+        }
+        // In the encrypted vault the server gets a ciphertext, never the text.
+        if (!it.belloworld.mercurygram.vault.MgVault.sealEdit(currentAccount, messageObject.getDialogId(), req)) {
+            return 0;
         }
         return getConnectionsManager().sendRequest(req, (response, error) -> {
             if (error == null) {
@@ -4443,6 +4455,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     public void sendMessage(SendMessageParams sendMessageParams) {
+        // The encrypted vault only ever gets ciphertext: texts are sealed and sent
+        // again from there, everything else is refused.
+        if (it.belloworld.mercurygram.vault.MgVault.interceptSend(currentAccount, sendMessageParams)) {
+            return;
+        }
         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
         String message = sendMessageParams.message;

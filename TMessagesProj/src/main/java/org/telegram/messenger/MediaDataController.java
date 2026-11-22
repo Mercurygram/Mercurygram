@@ -8066,6 +8066,11 @@ public class MediaDataController extends BaseController {
     }
 
     public void saveDraft(long dialogId, long threadId, CharSequence message, ArrayList<TLRPC.MessageEntity> entities, TLRPC.Message replyToMessage, ChatActivity.ReplyQuote quote, TLRPC.SuggestedPost suggestedPost, long effectId, boolean noWebpage, boolean clean, TL_iv.RichMessage richMessage) {
+        // Encrypted vault: a draft is kept neither on disk nor in the cloud, both
+        // would hold the plaintext of a note.
+        if (it.belloworld.mercurygram.vault.MgVault.isVaultDialog(currentAccount, dialogId)) {
+            return;
+        }
         TLRPC.DraftMessage draftMessage;
         if (getMessagesController().isForum(dialogId) && threadId == 0) {
             replyToMessage = null;
