@@ -276,4 +276,27 @@
     <string name="MercurygramQrLogin">Entrar com código QR</string>
     <string name="MercurygramQrLoginInfo">Abra o Telegram em um celular em que você já esteja conectado, vá em Configurações &gt; Dispositivos e escaneie este código.</string>
     <string name="MercurygramGoToFirstMessage">Ir para a primeira mensagem</string>
+    <string name="MercurygramVault">Cofre criptografado</string>
+    <string name="MercurygramVaultNone">Não configurado</string>
+    <string name="MercurygramVaultLocked">Bloqueado</string>
+    <string name="MercurygramVaultUnlocked">Desbloqueado</string>
+    <string name="MercurygramVaultAbout">Um canal privado cujas notas só os seus dispositivos podem ler. O Telegram ainda vê que ele existe, o título, quantas notas ele tem, quando foram enviadas ou editadas e o tamanho delas, mas não o que dizem. Somente texto. Se você perder a frase-senha, as notas serão perdidas para sempre.</string>
+    <string name="MercurygramVaultCreateTitle">Criar cofre criptografado</string>
+    <string name="MercurygramVaultCreateAbout">Escolha uma frase-senha. Você a digita uma vez em cada dispositivo. Ela não pode ser recuperada: se você a perder, as notas serão perdidas para sempre.</string>
+    <string name="MercurygramVaultPassphrase">Frase-senha</string>
+    <string name="MercurygramVaultPassphraseRepeat">Repita a frase-senha</string>
+    <string name="MercurygramVaultCreate">Criar</string>
+    <string name="MercurygramVaultUnlockTitle">Desbloquear cofre</string>
+    <string name="MercurygramVaultUnlockAbout">Digite a frase-senha do seu cofre criptografado.</string>
+    <string name="MercurygramVaultUnlock">Desbloquear</string>
+    <string name="MercurygramVaultWrong">Frase-senha incorreta.</string>
+    <string name="MercurygramVaultMismatch">As frases-senha não coincidem.</string>
+    <string name="MercurygramVaultTooShort">Use pelo menos 8 caracteres.</string>
+    <string name="MercurygramVaultFailed">Não foi possível acessar o cofre. Tente novamente.</string>
+    <string name="MercurygramVaultLock">Bloquear neste dispositivo</string>
+    <string name="MercurygramVaultLockedNote">🔒 Nota criptografada</string>
+    <string name="MercurygramVaultLockedSend">Desbloqueie o cofre para enviar notas.</string>
+    <string name="MercurygramVaultTextOnly">Somente texto pode ser enviado ao cofre criptografado.</string>
+    <string name="MercurygramVaultTooLong">Longa demais para editar como uma única nota.</string>
+    <string name="MercurygramVaultSearching">Procurando seu cofre…</string>
 </resources>

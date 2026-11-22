@@ -276,4 +276,27 @@
     <string name="MercurygramQrLogin">Mit QR-Code anmelden</string>
     <string name="MercurygramQrLoginInfo">Öffne Telegram auf einem Telefon, auf dem du bereits angemeldet bist, gehe zu Einstellungen &gt; Geräte und scanne diesen Code.</string>
     <string name="MercurygramGoToFirstMessage">Zur ersten Nachricht</string>
+    <string name="MercurygramVault">Verschlüsselter Tresor</string>
+    <string name="MercurygramVaultNone">Nicht eingerichtet</string>
+    <string name="MercurygramVaultLocked">Gesperrt</string>
+    <string name="MercurygramVaultUnlocked">Entsperrt</string>
+    <string name="MercurygramVaultAbout">Ein privater Kanal, dessen Notizen nur deine Geräte lesen können. Telegram sieht weiterhin, dass er existiert, seinen Titel, wie viele Notizen er enthält, wann sie gesendet oder bearbeitet wurden und wie lang sie sind, aber nicht, was darin steht. Nur Text. Wenn du die Passphrase verlierst, sind die Notizen für immer verloren.</string>
+    <string name="MercurygramVaultCreateTitle">Verschlüsselten Tresor erstellen</string>
+    <string name="MercurygramVaultCreateAbout">Wähle eine Passphrase. Du gibst sie auf jedem Gerät einmal ein. Sie kann nicht wiederhergestellt werden: Verlierst du sie, sind die Notizen für immer verloren.</string>
+    <string name="MercurygramVaultPassphrase">Passphrase</string>
+    <string name="MercurygramVaultPassphraseRepeat">Passphrase wiederholen</string>
+    <string name="MercurygramVaultCreate">Erstellen</string>
+    <string name="MercurygramVaultUnlockTitle">Tresor entsperren</string>
+    <string name="MercurygramVaultUnlockAbout">Gib die Passphrase deines verschlüsselten Tresors ein.</string>
+    <string name="MercurygramVaultUnlock">Entsperren</string>
+    <string name="MercurygramVaultWrong">Falsche Passphrase.</string>
+    <string name="MercurygramVaultMismatch">Die Passphrasen stimmen nicht überein.</string>
+    <string name="MercurygramVaultTooShort">Verwende mindestens 8 Zeichen.</string>
+    <string name="MercurygramVaultFailed">Der Tresor ist nicht erreichbar. Versuche es erneut.</string>
+    <string name="MercurygramVaultLock">Auf diesem Gerät sperren</string>
+    <string name="MercurygramVaultLockedNote">🔒 Verschlüsselte Notiz</string>
+    <string name="MercurygramVaultLockedSend">Entsperre den Tresor, um Notizen zu senden.</string>
+    <string name="MercurygramVaultTextOnly">In den verschlüsselten Tresor kann nur Text gesendet werden.</string>
+    <string name="MercurygramVaultTooLong">Zu lang, um als eine Notiz bearbeitet zu werden.</string>
+    <string name="MercurygramVaultSearching">Tresor wird gesucht…</string>
 </resources>

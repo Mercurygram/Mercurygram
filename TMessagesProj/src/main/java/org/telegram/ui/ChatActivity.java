@@ -1731,6 +1731,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int chat_menu_topics_panel = 75;
     // Mercurygram: chat menu "Go to first message", numbered clear of upstream's ids
     private final static int mg_go_to_first_message = 10001;
+    private final static int mg_vault_unlock = 10002;
 
     private final static int id_chat_compose_panel = 1000;
 
@@ -3999,6 +4000,19 @@ public class ChatActivity extends BaseFragment implements
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/settings", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
                 } else if (id == search) {
                     openSearchWithText(isSupportedTags() ? "" : null);
+                } else if (id == mg_vault_unlock) {
+                    // Mercurygram encrypted vault: unlock, then render the loaded notes again.
+                    it.belloworld.mercurygram.vault.MgVaultDialogs.showUnlock(ChatActivity.this, -dialog_id, () -> {
+                        for (MessageObject message : messages) {
+                            it.belloworld.mercurygram.vault.MgVault.refresh(message);
+                        }
+                        if (chatAdapter != null) {
+                            chatAdapter.notifyDataSetChanged();
+                        }
+                        if (headerItem != null) {
+                            headerItem.hideSubItem(mg_vault_unlock);
+                        }
+                    });
                 } else if (id == mg_go_to_first_message) {
                     // Mercurygram: jump to the oldest message by reusing the calendar
                     // jump with a date before any chat can exist (Telegram's launch,
@@ -4414,6 +4428,9 @@ public class ChatActivity extends BaseFragment implements
             }
             if (!DialogObject.isEncryptedDialog(dialog_id)) {
                 headerItem.lazilyAddSubItem(mg_go_to_first_message, R.drawable.msg_go_up, LocaleController.getString(R.string.MercurygramGoToFirstMessage));
+            }
+            if (it.belloworld.mercurygram.vault.MgVault.isVaultDialog(currentAccount, dialog_id) && !it.belloworld.mercurygram.vault.MgVault.isUnlocked(currentAccount)) {
+                headerItem.lazilyAddSubItem(mg_vault_unlock, R.drawable.msg2_secret, LocaleController.getString(R.string.MercurygramVaultUnlockTitle));
             }
             if (ChatObject.isBoostSupported(currentChat) && (getUserConfig().isPremium() || ChatObject.isBoosted(chatInfo) || ChatObject.hasAdminRights(currentChat))) {
                 RLottieDrawable drawable = new RLottieDrawable(R.raw.boosts, dp(24), dp(24));
