@@ -276,4 +276,27 @@
     <string name="MercurygramQrLogin">Inloggen met QR-code</string>
     <string name="MercurygramQrLoginInfo">Open Telegram op een telefoon waarop je al bent ingelogd, ga naar Instellingen &gt; Apparaten en scan deze code.</string>
     <string name="MercurygramGoToFirstMessage">Ga naar eerste bericht</string>
+    <string name="MercurygramVault">Versleutelde kluis</string>
+    <string name="MercurygramVaultNone">Niet ingesteld</string>
+    <string name="MercurygramVaultLocked">Vergrendeld</string>
+    <string name="MercurygramVaultUnlocked">Ontgrendeld</string>
+    <string name="MercurygramVaultAbout">Een privékanaal waarvan alleen jouw apparaten de notities kunnen lezen. Telegram ziet nog steeds dat het bestaat, de titel, hoeveel notities het bevat, wanneer ze zijn verzonden of bewerkt en hoe lang ze zijn, maar niet wat erin staat. Alleen tekst. Als je de wachtzin kwijtraakt, zijn de notities voorgoed verloren.</string>
+    <string name="MercurygramVaultCreateTitle">Versleutelde kluis aanmaken</string>
+    <string name="MercurygramVaultCreateAbout">Kies een wachtzin. Je typt die één keer op elk apparaat. Hij kan niet worden hersteld: raak je hem kwijt, dan zijn de notities voorgoed verloren.</string>
+    <string name="MercurygramVaultPassphrase">Wachtzin</string>
+    <string name="MercurygramVaultPassphraseRepeat">Herhaal wachtzin</string>
+    <string name="MercurygramVaultCreate">Aanmaken</string>
+    <string name="MercurygramVaultUnlockTitle">Kluis ontgrendelen</string>
+    <string name="MercurygramVaultUnlockAbout">Typ de wachtzin van je versleutelde kluis.</string>
+    <string name="MercurygramVaultUnlock">Ontgrendelen</string>
+    <string name="MercurygramVaultWrong">Onjuiste wachtzin.</string>
+    <string name="MercurygramVaultMismatch">De wachtzinnen komen niet overeen.</string>
+    <string name="MercurygramVaultTooShort">Gebruik minstens 8 tekens.</string>
+    <string name="MercurygramVaultFailed">Kan de kluis niet bereiken. Probeer het opnieuw.</string>
+    <string name="MercurygramVaultLock">Vergrendelen op dit apparaat</string>
+    <string name="MercurygramVaultLockedNote">🔒 Versleutelde notitie</string>
+    <string name="MercurygramVaultLockedSend">Ontgrendel de kluis om notities te verzenden.</string>
+    <string name="MercurygramVaultTextOnly">Naar de versleutelde kluis kan alleen tekst worden verzonden.</string>
+    <string name="MercurygramVaultTooLong">Te lang om als één notitie te bewerken.</string>
+    <string name="MercurygramVaultSearching">Je kluis wordt gezocht…</string>
 </resources>
