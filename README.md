@@ -237,6 +237,12 @@ Mercurygram then decrypts the payload locally and passes the MTProto notificatio
 
 The gateway is configurable from Notifications and Sounds. Mercurygram currently defaults to https://p2p.belloworld.it/.
 
+### Without a gateway (wake-up only)
+
+The gateway is optional. With the Gateway URL left empty, both tokens point at the raw distributor endpoint, so Telegram pushes straight to the distributor and no third party sits in the path. Distributors forward only the body and drop the `Encryption` and `Crypto-Key` headers, so such a push cannot be decrypted: it only wakes the app, which then fetches the update over MTProto and shows the full notification, the same path secret chats always take. Telegram sends both a WebPush POST and a Simple Push PUT for a regular message; the app folds the two wake-ups into one.
+
+The trade-offs: notifications arrive later and cost more battery, since every push opens a connection (and bootstraps Tor first when Tor is on), and a distributor may reject Telegram's pushes outright. The built-in Google FCM entry cannot run this way, because FCM needs the VAPID signature the gateway's `/fcm/` route adds; the settings refuse an empty gateway while it is selected.
+
 ## Google FCM without Google libraries
 
 Users who do not want to install a distributor app can pick the built-in
@@ -275,7 +281,10 @@ and every push is rejected, so change both together or leave both alone.
 > blocked by `ntfy.sh` due to connection volume. The production nginx
 > in front of the gateway short-circuits `ntfy.sh` endpoints with an
 > immediate 201 response instead of proxying them.
-> If you want to use `ntfy`, prefer a self-hosted instance.
+> If you want to use `ntfy`, prefer a self-hosted instance, or clear the
+> gateway: Telegram then pushes to `ntfy.sh` itself, in
+> [wake-up only mode](#without-a-gateway-wake-up-only). With no other
+> distributor installed, the `ntfy.sh` warning offers that switch.
 
 Three self-hostable gateway implementations exist:
 
