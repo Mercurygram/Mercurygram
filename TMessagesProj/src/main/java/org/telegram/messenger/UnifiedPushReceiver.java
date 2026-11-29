@@ -138,6 +138,18 @@ public class UnifiedPushReceiver extends PushService {
         return TextUtils.join("\n", eventLog());
     }
 
+    /**
+     * The one token type Telegram may push to a distributor endpoint without a gateway. Each
+     * server answers only one of the two the way Telegram accepts, and one bad answer stops
+     * every push: ntfy (its UnifiedPush topics always carry up=1) answers a WebPush POST with
+     * 200, standard WebPush servers answer a Simple Push PUT with 406.
+     */
+    public static int directTokenType(String endpoint) {
+        return "1".equals(android.net.Uri.parse(endpoint).getQueryParameter("up"))
+                ? PushListenerController.PUSH_TYPE_SIMPLE
+                : PushListenerController.PUSH_TYPE_WEB;
+    }
+
     @Override
     public void onNewEndpoint(PushEndpoint endpoint, String instance) {
         if (SharedConfig.disableUnifiedPush) {
@@ -172,48 +184,70 @@ public class UnifiedPushReceiver extends PushService {
             // Ensure WebPush ECDH keys exist before registering
             SharedConfig.ensureWebPushKeys();
 
-            // All distributors route through the /aesgcm gateway which serializes
-            // WebPush headers into the body (common-proxies compatible format)
+            // With a gateway, every distributor routes through its /aesgcm route, which
+            // serializes the WebPush headers into the body (common-proxies compatible format).
+            // Without one, Telegram pushes straight to the distributor: the headers are lost,
+            // so each push only wakes the app (onMessage() falls back to an MTProto fetch).
             String gateway = it.belloworld.mercurygram.push.MgEmbeddedFcmDistributor.gatewayBase();
+            boolean direct = it.belloworld.mercurygram.push.MgEmbeddedFcmDistributor.isDirect();
 
-            try {
-                // The embedded FCM distributor already points at the gateway's /fcm route,
-                // which folds the headers itself and signs the push for FCM. Wrapping it in
-                // /aesgcm would fold twice and strip the VAPID signing.
-                boolean fcm = it.belloworld.mercurygram.push.MgEmbeddedFcmDistributor.isFcmEndpoint(endpoint.getUrl());
-                if (fcm && !SharedConfig.mgEmbeddedFcmChosen) {
-                    // Migration for installs that picked the built-in distributor before the
-                    // choice was remembered: a working FCM endpoint is proof they did.
-                    SharedConfig.setMgEmbeddedFcmChosen(true);
+            // The embedded FCM distributor already points at the gateway's /fcm route,
+            // which folds the headers itself and signs the push for FCM. Wrapping it in
+            // /aesgcm would fold twice and strip the VAPID signing.
+            boolean fcm = it.belloworld.mercurygram.push.MgEmbeddedFcmDistributor.isFcmEndpoint(endpoint.getUrl());
+            if (fcm && !SharedConfig.mgEmbeddedFcmChosen) {
+                // Migration for installs that picked the built-in distributor before the
+                // choice was remembered: a working FCM endpoint is proof they did.
+                SharedConfig.setMgEmbeddedFcmChosen(true);
+            }
+            if (direct && fcm) {
+                // The endpoint is a bare /fcm/<token> path with no host: there is no
+                // gateway to sign for FCM, so nothing Telegram could push to. Forget it too,
+                // or MgSimplePush's migration would rebuild a type-4 token from it.
+                SharedConfig.setUnifiedPushEndpointUrl("");
+                setLastRegistrationFailure(LocaleController.getString(R.string.MercurygramEmbeddedFcmNeedsGateway));
+                log("not registered: built-in FCM without a gateway");
+            } else if (direct && directTokenType(endpoint.getUrl()) == PushListenerController.PUSH_TYPE_SIMPLE) {
+                // ntfy answers a WebPush POST with 200 instead of 201, which Telegram takes as
+                // a failure: with both tokens registered, pushes stopped after the first one.
+                // Its PUT answer is fine, so ntfy gets the Simple Push token alone.
+                PushListenerController.sendRegistrationToServer(PushListenerController.PUSH_TYPE_SIMPLE, endpoint.getUrl());
+            } else {
+                try {
+                    String gatewayUrl = fcm || direct
+                            ? endpoint.getUrl()
+                            : gateway + "aesgcm?e=" + URLEncoder.encode(endpoint.getUrl(), StandardCharsets.UTF_8.name());
+
+                    // WebPush JSON token: endpoint + client keys for Telegram to encrypt payloads
+                    String p256dh = android.util.Base64.encodeToString(SharedConfig.webPushPublicKey,
+                            android.util.Base64.URL_SAFE | android.util.Base64.NO_PADDING | android.util.Base64.NO_WRAP);
+                    String auth = android.util.Base64.encodeToString(SharedConfig.webPushAuthSecret,
+                            android.util.Base64.URL_SAFE | android.util.Base64.NO_PADDING | android.util.Base64.NO_WRAP);
+
+                    org.json.JSONObject keys = new org.json.JSONObject();
+                    keys.put("p256dh", p256dh);
+                    keys.put("auth", auth);
+                    org.json.JSONObject tokenObj = new org.json.JSONObject();
+                    tokenObj.put("endpoint", gatewayUrl);
+                    tokenObj.put("keys", keys);
+                    PushListenerController.sendRegistrationToServer(PushListenerController.PUSH_TYPE_WEB, tokenObj.toString());
+
+                    // Direct, a standard WebPush server (Mozilla autopush, behind Sunup) answers
+                    // the Simple Push PUT with 406, and pushes stopped after the first one just
+                    // as with ntfy's 200, so the WebPush token has to wake the app alone.
+                    if (!direct) {
+                        // Also register Simple Push (token_type=4) for encrypted chat wake-ups.
+                        // Telegram sends a PUT to this URL for events where no content can be
+                        // included (e.g. secret chats). The gateway correlates it with the Web
+                        // Push POST and triggers a synthetic wake-up if no encrypted payload arrives.
+                        String simplePushUrl = fcm
+                                ? endpoint.getUrl()
+                                : gateway + URLEncoder.encode(endpoint.getUrl(), StandardCharsets.UTF_8.name());
+                        it.belloworld.mercurygram.push.UnifiedPushListenerServiceProvider.sendSimplePushRegistration(simplePushUrl);
+                    }
+                } catch (Exception e) {
+                    FileLog.e(e);
                 }
-                String gatewayUrl = fcm
-                        ? endpoint.getUrl()
-                        : gateway + "aesgcm?e=" + URLEncoder.encode(endpoint.getUrl(), StandardCharsets.UTF_8.name());
-
-                // WebPush JSON token: endpoint + client keys for Telegram to encrypt payloads
-                String p256dh = android.util.Base64.encodeToString(SharedConfig.webPushPublicKey,
-                        android.util.Base64.URL_SAFE | android.util.Base64.NO_PADDING | android.util.Base64.NO_WRAP);
-                String auth = android.util.Base64.encodeToString(SharedConfig.webPushAuthSecret,
-                        android.util.Base64.URL_SAFE | android.util.Base64.NO_PADDING | android.util.Base64.NO_WRAP);
-
-                org.json.JSONObject keys = new org.json.JSONObject();
-                keys.put("p256dh", p256dh);
-                keys.put("auth", auth);
-                org.json.JSONObject tokenObj = new org.json.JSONObject();
-                tokenObj.put("endpoint", gatewayUrl);
-                tokenObj.put("keys", keys);
-                PushListenerController.sendRegistrationToServer(PushListenerController.PUSH_TYPE_WEB, tokenObj.toString());
-
-                // Also register Simple Push (token_type=4) for encrypted chat wake-ups.
-                // Telegram sends a PUT to this URL for events where no content can be included
-                // (e.g. secret chats). The gateway correlates it with the Web Push POST and
-                // triggers a synthetic wake-up if no encrypted payload arrives.
-                String simplePushUrl = fcm
-                        ? endpoint.getUrl()
-                        : gateway + URLEncoder.encode(endpoint.getUrl(), StandardCharsets.UTF_8.name());
-                it.belloworld.mercurygram.push.UnifiedPushListenerServiceProvider.sendSimplePushRegistration(simplePushUrl);
-            } catch (Exception e) {
-                FileLog.e(e);
             }
 
             // Notify NotificationsSettingsActivity to rebuild its rows (shows/hides ntfy.sh warning)
