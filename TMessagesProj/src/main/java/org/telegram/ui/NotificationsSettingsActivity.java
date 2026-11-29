@@ -973,7 +973,13 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
             builder.setPositiveButton(getString(R.string.OK), null);
         } else {
             builder.setMessage(baseMessage + "\n\n" + getString(R.string.NtfyDefaultServerNoAlternative));
-            builder.setPositiveButton(getString(R.string.NtfyDefaultServerDisableUP), (dialog, which) -> {
+            // Telegram reaches ntfy.sh fine on its own; only the gateway is blocked. Without the
+            // gateway pushes only wake the app, which is still better than no push at all.
+            builder.setPositiveButton(getString(R.string.NtfyDefaultServerPushDirect), (dialog, which) -> {
+                SharedConfig.setUnifiedPushGateway("");
+                it.belloworld.mercurygram.push.UnifiedPushListenerServiceProvider.reregisterCurrent();
+            });
+            builder.setNegativeButton(getString(R.string.NtfyDefaultServerDisableUP), (dialog, which) -> {
                 UnifiedPush.forceRemoveDistributor(activity);
                 if (!SharedConfig.disableUnifiedPush) {
                     SharedConfig.toggleDisableUnifiedPush();
