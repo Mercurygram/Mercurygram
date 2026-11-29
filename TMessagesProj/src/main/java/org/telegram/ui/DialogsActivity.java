@@ -1702,10 +1702,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
-    public static float viewOffset = 0.0f;
-
     public class DialogsRecyclerView extends BlurredRecyclerView implements StoriesListPlaceProvider.ClippedView {
 
+        public float viewOffset = 0.0f;
         public boolean updateDialogsOnNextDraw;
         private boolean firstLayout = true;
         private boolean ignoreLayout;
@@ -1745,7 +1744,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         public void setViewsOffset(float viewOffset) {
-            DialogsActivity.viewOffset = viewOffset;
+            this.viewOffset = viewOffset;
             int n = getChildCount();
             for (int i = 0; i < n; i++) {
                 getChildAt(i).setTranslationY(viewOffset);
@@ -2056,7 +2055,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 RecyclerView.ViewHolder holder = parentPage.listView.findViewHolderForAdapterPosition(pos);
                 if (holder != null) {
                     int top = holder.itemView.getTop();
-                    if (parentPage.dialogsType == DIALOGS_TYPE_DEFAULT && hasHiddenArchive() && parentPage.archivePullViewState == ARCHIVE_ITEM_STATE_HIDDEN) {
+                    if (parentPage.dialogsType == DIALOGS_TYPE_DEFAULT && hasHiddenArchive() && parentPage.archivePullViewState == ARCHIVE_ITEM_STATE_HIDDEN && parentPage.listView.getScrollState() == RecyclerView.SCROLL_STATE_IDLE) {
                         pos = Math.max(1, pos);
                     }
                     ignoreLayout = true;
@@ -9064,11 +9063,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             public void onAnimationEnd(Animator animation) {
                 super.onAnimationEnd(animation);
                 actionBarColorAnimator = null;
-                actionModeFullyShowed = false;
                 invalidateScrollY = true;
-                fixScrollYAfterArchiveOpened = true;
                 fragmentView.invalidate();
-                scrollAdditionalOffset = -(dp((hasStories ? DialogStoriesCell.HEIGHT_IN_DP : 0) + SEARCH_FIELD_HEIGHT) - finalTranslateListHeight);
+                if (actionModeFullyShowed) {
+                    actionModeFullyShowed = false;
+                    fixScrollYAfterArchiveOpened = true;
+                    scrollAdditionalOffset = -(dp((hasStories ? DialogStoriesCell.HEIGHT_IN_DP : 0) + SEARCH_FIELD_HEIGHT) - finalTranslateListHeight);
+                } else {
+                    scrollAdditionalOffset = 0;
+                }
                 viewPages[0].setTranslationY(0);
                 for (int i = 0; i < viewPages.length; i++) {
                     if (viewPages[i] != null) {
