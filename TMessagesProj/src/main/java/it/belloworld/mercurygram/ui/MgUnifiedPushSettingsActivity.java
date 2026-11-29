@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.PowerManager;
 import android.provider.Settings;
-import android.text.TextUtils;
 import android.util.Base64;
 import android.view.View;
 import android.widget.EditText;
@@ -138,8 +137,8 @@ public class MgUnifiedPushSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.UnifiedPushGateway)));
-        items.add(UItem.asButton(ID_GATEWAY, TextUtils.isEmpty(SharedConfig.unifiedPushGateway)
-                ? LocaleController.getString(R.string.NotSet)
+        items.add(UItem.asButton(ID_GATEWAY, MgEmbeddedFcmDistributor.isDirect()
+                ? LocaleController.getString(R.string.UnifiedPushGatewayDirect)
                 : SharedConfig.unifiedPushGateway));
         items.add(UItem.asShadow(LocaleController.getString(SharedConfig.isNtfyDefaultServer()
                 ? R.string.NtfyDefaultServerWarningRow : R.string.UnifiedPushGatewayInfo)));
@@ -203,6 +202,10 @@ public class MgUnifiedPushSettingsActivity extends UniversalFragment {
         if (MgEmbeddedFcmDistributor.isSelf(ApplicationLoader.applicationContext, pkg)) {
             Context context = getParentActivity();
             if (context == null) {
+                return;
+            }
+            if (MgEmbeddedFcmDistributor.isDirect()) {
+                showEmbeddedFcmNeedsGateway(context);
                 return;
             }
             showDialog(new AlertDialog.Builder(context)
@@ -296,6 +299,16 @@ public class MgUnifiedPushSettingsActivity extends UniversalFragment {
                     if (gateway.equals(SharedConfig.unifiedPushGateway)) {
                         return;
                     }
+                    // An empty gateway means direct push, which the built-in distributor cannot
+                    // do: keep the old value rather than leave it with nothing to register.
+                    String current = UnifiedPush.getAckDistributor(context);
+                    if (current == null) {
+                        current = UnifiedPush.getSavedDistributor(context);
+                    }
+                    if (gateway.isEmpty() && current != null && MgEmbeddedFcmDistributor.isSelf(context, current)) {
+                        showEmbeddedFcmNeedsGateway(context);
+                        return;
+                    }
                     SharedConfig.setUnifiedPushGateway(gateway);
                     // The token Telegram holds is built from the gateway - wrapped as
                     // /aesgcm?e=<endpoint>, or the /fcm/ route for the built-in distributor - so
@@ -304,6 +317,14 @@ public class MgUnifiedPushSettingsActivity extends UniversalFragment {
                     refreshList();
                 })
                 .show();
+    }
+
+    private void showEmbeddedFcmNeedsGateway(Context context) {
+        showDialog(new AlertDialog.Builder(context)
+                .setTitle(LocaleController.getString(R.string.MercurygramEmbeddedFcm))
+                .setMessage(LocaleController.getString(R.string.MercurygramEmbeddedFcmNeedsGateway))
+                .setPositiveButton(LocaleController.getString(R.string.OK), null)
+                .create());
     }
 
     private void showFcmVapidDialog() {

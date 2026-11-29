@@ -207,6 +207,13 @@ public final class UnifiedPushListenerServiceProvider implements PushListenerCon
         if (SharedConfig.disableUnifiedPush) {
             return;
         }
+        if (hasWrongDirectTokens()) {
+            // 13.3.1.0.1 registered both token types with the raw endpoint, and Telegram stops
+            // pushing after the first failed answer. Revoke both and take a fresh endpoint.
+            UnifiedPushReceiver.log("direct push: dropping the extra token");
+            reregisterCurrent();
+            return;
+        }
         if (UnifiedPush.getAckDistributor(ApplicationLoader.applicationContext) != null
                 && !TextUtils.isEmpty(SharedConfig.pushString)) {
             return;
@@ -221,6 +228,14 @@ public final class UnifiedPushListenerServiceProvider implements PushListenerCon
             UnifiedPushReceiver.log("retry registration (next in " + retryDelayMs / 1000 + "s)");
             INSTANCE.onRequestPushToken();
         }
+    }
+
+    private static boolean hasWrongDirectTokens() {
+        return MgEmbeddedFcmDistributor.isDirect()
+                && !TextUtils.isEmpty(SharedConfig.pushString)
+                && !TextUtils.isEmpty(SharedConfig.unifiedPushEndpointUrl)
+                && (!TextUtils.isEmpty(SharedConfig.pushStringSimple)
+                        || SharedConfig.pushType != UnifiedPushReceiver.directTokenType(SharedConfig.unifiedPushEndpointUrl));
     }
 
     /**
@@ -366,6 +381,8 @@ public final class UnifiedPushListenerServiceProvider implements PushListenerCon
         // SharedConfig.pushString there would see the already-cleared empty value and
         // the unregisterDevice request would never be sent.
         String token = SharedConfig.pushString;
+        // Without a gateway the primary token can be a Simple Push one.
+        int tokenType = SharedConfig.pushType;
         SharedConfig.pushString = "";
         SharedConfig.saveConfig();
         if (TextUtils.isEmpty(token)) {
@@ -377,7 +394,7 @@ public final class UnifiedPushListenerServiceProvider implements PushListenerCon
                 if (userConfig.getClientUserId() != 0) {
                     final int currentAccount = a;
                     AndroidUtilities.runOnUIThread(() ->
-                            MgSimplePush.unregister(currentAccount, token, PushListenerController.PUSH_TYPE_WEB));
+                            MgSimplePush.unregister(currentAccount, token, tokenType));
                 }
             }
         });
