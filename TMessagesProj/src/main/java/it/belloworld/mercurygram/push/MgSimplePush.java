@@ -39,6 +39,11 @@ public final class MgSimplePush {
                 // silently undoing the toggle.
                 return;
             }
+            if (MgEmbeddedFcmDistributor.isDirect()) {
+                // Without a gateway the primary token is the only one: a second type here is
+                // what makes Telegram stop pushing (see UnifiedPushReceiver.directTokenType).
+                return;
+            }
             // One-time migration for users updating from a version without Simple Push support:
             // pushStringSimple will be empty on first run after update, but unifiedPushEndpointUrl
             // was already persisted by the old version's onNewEndpoint(). Reconstruct the token
