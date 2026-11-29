@@ -193,11 +193,12 @@
     <string name="MercurygramSendMediaPermissionInline">Інлайн-боти</string>
     <string name="MercurygramMapPreviewProviderOpenStreetMap">OpenStreetMap</string>
     <string name="NtfyDefaultServerDisableUP">Вимкнути UnifiedPush</string>
+    <string name="NtfyDefaultServerPushDirect">Напряму</string>
     <string name="NtfyDefaultServerMessage">Стандартний сервер ntfy.sh має дуже низькі ліміти швидкості та блокує push-шлюз Mercurygram. Push-сповіщення працюватимуть ненадійно.</string>
-    <string name="NtfyDefaultServerNoAlternative">Альтернативні дистриб\'ютори не встановлено. UnifiedPush буде вимкнено. Ви можете знову увімкнути його після встановлення сумісного дистриб\'ютора із власним сервером.</string>
+    <string name="NtfyDefaultServerNoAlternative">Альтернативні дистриб\'ютори не встановлено. Telegram усе ще може надсилати push напряму на ntfy.sh без шлюзу: тоді сповіщення лише пробуджують застосунок, а він сам завантажує повідомлення. Або вимкніть UnifiedPush і знову увімкніть його після встановлення дистриб\'ютора із власним сервером.</string>
     <string name="NtfyDefaultServerSwitched">Mercurygram автоматично перемкнувся на: %1$s\n\nЯкщо ви хочете використовувати ntfy, налаштуйте його з власним сервером.</string>
     <string name="NtfyDefaultServerTitle">ntfy.sh не підтримується</string>
-    <string name="NtfyDefaultServerWarningRow">⚠ Стандартний сервер ntfy.sh заблоковано. Push-сповіщення не працюватимуть. Використайте власний сервер ntfy або перемкніться на інший дистриб\'ютор.</string>
+    <string name="NtfyDefaultServerWarningRow">⚠ Стандартний сервер ntfy.sh заблоковано. Push-сповіщення не працюватимуть. Використайте власний сервер ntfy, перемкніться на інший дистриб\'ютор або очистьте URL шлюзу для прямих push (лише пробудження).</string>
     <string name="MercurygramUnifiedPush">UnifiedPush</string>
     <string name="UnifiedPushDistributor">Дистриб\'ютор UnifiedPush</string>
     <string name="UnifiedPushDistributorWaiting">%1$s (очікування endpoint)</string>
@@ -205,8 +206,10 @@
     <string name="UnifiedPushNoDistributors">Не встановлено жодного застосунку-розповсюджувача UnifiedPush. Встановіть його, щоб отримувати push-сповіщення.</string>
     <string name="MercurygramEmbeddedFcm">Google FCM (вбудований)</string>
     <string name="MercurygramEmbeddedFcmWarning">Доставляє сповіщення через сервіси Google Play на цьому пристрої, підписуючи їх шлюзом Mercurygram. Застосунок не містить жодної бібліотеки Google, але Google дізнається, коли вам надіслано сповіщення, а сервіси Play мають лишатися встановленими. Будь-який інший дистриб\'ютор повністю виключає Google із ланцюжка.</string>
+    <string name="MercurygramEmbeddedFcmNeedsGateway">Вбудованому дистриб\'ютору Google FCM потрібен шлюз, який підписує його push. Вкажіть URL шлюзу або виберіть інший дистриб\'ютор.</string>
     <string name="UnifiedPushGateway">URL шлюзу</string>
-    <string name="UnifiedPushGatewayInfo">Префікс URL для шлюзу UnifiedPush</string>
+    <string name="UnifiedPushGatewayInfo">Префікс URL для шлюзу UnifiedPush, який дозволяє застосунку розшифровувати вміст сповіщень. Залиште поле порожнім, щоб Telegram надсилав push напряму вашому дистриб\'ютору: тоді кожне сповіщення лише пробуджує застосунок, а він сам завантажує повідомлення. Це повільніше, витрачає більше заряду (плюс запуск Tor, якщо Tor увімкнено), і деякі дистриб\'ютори можуть відхиляти такі push.</string>
+    <string name="UnifiedPushGatewayDirect">Напряму (лише пробудження)</string>
     <string name="MercurygramEmbeddedFcmVapid">Відкритий ключ VAPID</string>
     <string name="MercurygramEmbeddedFcmVapidDefault">Шлюз Mercurygram</string>
     <string name="MercurygramEmbeddedFcmVapidCustom">Власний</string>
