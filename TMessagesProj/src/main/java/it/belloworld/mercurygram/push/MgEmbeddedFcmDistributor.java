@@ -2,6 +2,7 @@ package it.belloworld.mercurygram.push;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -57,6 +58,16 @@ public class MgEmbeddedFcmDistributor extends EmbeddedDistributorReceiver {
     public static String gatewayBase() {
         String gateway = SharedConfig.unifiedPushGateway;
         return gateway.endsWith("/") ? gateway : gateway + "/";
+    }
+
+    /**
+     * True when no gateway is set: Telegram then pushes straight to the distributor endpoint.
+     * Distributors forward only the body and drop the Encryption and Crypto-Key headers, so
+     * such a push cannot be decrypted and only wakes the app. This distributor cannot run this
+     * way: FCM needs the VAPID signature the gateway's /fcm route adds.
+     */
+    public static boolean isDirect() {
+        return TextUtils.isEmpty(SharedConfig.unifiedPushGateway.trim());
     }
 
     /** The gateway route FCM endpoints are handed to Telegram under. */

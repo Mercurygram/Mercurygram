@@ -48,8 +48,10 @@ public final class MgSimplePush {
                 String gateway = SharedConfig.unifiedPushGateway;
                 if (!gateway.endsWith("/")) gateway += "/";
                 try {
-                    SharedConfig.pushStringSimple = gateway
-                            + java.net.URLEncoder.encode(SharedConfig.unifiedPushEndpointUrl, "UTF-8");
+                    // Without a gateway Telegram pushes to the distributor endpoint itself.
+                    SharedConfig.pushStringSimple = MgEmbeddedFcmDistributor.isDirect()
+                            ? SharedConfig.unifiedPushEndpointUrl
+                            : gateway + java.net.URLEncoder.encode(SharedConfig.unifiedPushEndpointUrl, "UTF-8");
                     SharedConfig.saveConfig();
                 } catch (java.io.UnsupportedEncodingException ignored) {}
             }
