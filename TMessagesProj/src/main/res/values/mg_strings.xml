@@ -52,8 +52,10 @@
     <string name="UnifiedPushNoDistributors">No UnifiedPush distributor app is installed. Install one to receive push notifications.</string>
     <string name="MercurygramEmbeddedFcm">Google FCM (built in)</string>
     <string name="MercurygramEmbeddedFcmWarning">Delivers notifications through Google Play Services on this device, using the Mercurygram gateway to sign them. No Google library is bundled in the app, but Google learns when a notification is sent to you and Play Services must stay installed. Any other distributor keeps Google out of the path entirely.</string>
+    <string name="MercurygramEmbeddedFcmNeedsGateway">The built-in Google FCM distributor needs a gateway to sign its pushes. Set a gateway URL or pick another distributor.</string>
     <string name="UnifiedPushGateway">Gateway URL</string>
-    <string name="UnifiedPushGatewayInfo">URL prefix for the UnifiedPush gateway</string>
+    <string name="UnifiedPushGatewayInfo">URL prefix for the UnifiedPush gateway, which lets the app decrypt notification content. Leave it empty to have Telegram push straight to your distributor: each notification then only wakes the app, which fetches the message itself. That is slower, uses more battery (plus a Tor bootstrap when Tor is on), and some distributors may reject these pushes.</string>
+    <string name="UnifiedPushGatewayDirect">Direct (wake-up only)</string>
     <string name="MercurygramEmbeddedFcmVapid">VAPID public key</string>
     <string name="MercurygramEmbeddedFcmVapidDefault">Mercurygram gateway</string>
     <string name="MercurygramEmbeddedFcmVapidCustom">Custom</string>
@@ -64,9 +66,10 @@
     <string name="NtfyDefaultServerTitle">ntfy.sh Not Supported</string>
     <string name="NtfyDefaultServerMessage">The default ntfy.sh server has very low rate limits and blocks Mercurygram\'s push gateway. Push notifications will not work reliably.</string>
     <string name="NtfyDefaultServerSwitched">Mercurygram has automatically switched to: %1$s\n\nIf you want to use ntfy, please configure it with a self-hosted server.</string>
-    <string name="NtfyDefaultServerNoAlternative">No alternative distributors are installed. UnifiedPush will be disabled. You can re-enable it after installing a compatible distributor with a self-hosted server.</string>
+    <string name="NtfyDefaultServerNoAlternative">No alternative distributors are installed. Telegram can still push straight to ntfy.sh without the gateway: notifications then only wake the app, which fetches the messages itself. Or disable UnifiedPush and re-enable it after installing a distributor with a self-hosted server.</string>
     <string name="NtfyDefaultServerDisableUP">Disable UnifiedPush</string>
-    <string name="NtfyDefaultServerWarningRow">⚠ The default ntfy.sh server is blocked. Push notifications will not work. Please use a self-hosted ntfy server or switch to a different distributor.</string>
+    <string name="NtfyDefaultServerPushDirect">Push directly</string>
+    <string name="NtfyDefaultServerWarningRow">⚠ The default ntfy.sh server is blocked. Push notifications will not work. Please use a self-hosted ntfy server, switch to a different distributor, or clear the gateway URL to push directly (wake-up only).</string>
     <string name="MercurygramSettings">Mercurygram</string>
     <string name="MercurygramSettingsInfo">Features specific to Mercurygram</string>
     <string name="MercurygramSettingsGeneral">General</string>

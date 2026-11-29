@@ -193,11 +193,12 @@
     <string name="MercurygramSendMediaPermissionInline">Inline-Bots</string>
     <string name="MercurygramMapPreviewProviderOpenStreetMap">OpenStreetMap</string>
     <string name="NtfyDefaultServerDisableUP">UnifiedPush deaktivieren</string>
+    <string name="NtfyDefaultServerPushDirect">Direkt senden</string>
     <string name="NtfyDefaultServerMessage">Der Standard-ntfy.sh-Server hat sehr niedrige Ratenlimits und blockiert das Push-Gateway von Mercurygram. Push-Benachrichtigungen funktionieren nicht zuverlässig.</string>
-    <string name="NtfyDefaultServerNoAlternative">Es sind keine alternativen Distributoren installiert. UnifiedPush wird deaktiviert. Du kannst es wieder aktivieren, nachdem du einen kompatiblen Distributor mit einem selbst gehosteten Server installiert hast.</string>
+    <string name="NtfyDefaultServerNoAlternative">Es sind keine alternativen Distributoren installiert. Telegram kann trotzdem ohne Gateway direkt an ntfy.sh senden: Benachrichtigungen wecken dann nur die App, die die Nachrichten selbst abruft. Oder deaktiviere UnifiedPush und aktiviere es wieder, nachdem du einen Distributor mit einem selbst gehosteten Server installiert hast.</string>
     <string name="NtfyDefaultServerSwitched">Mercurygram hat automatisch gewechselt zu: %1$s\n\nWenn du ntfy verwenden möchtest, konfiguriere es bitte mit einem selbst gehosteten Server.</string>
     <string name="NtfyDefaultServerTitle">ntfy.sh wird nicht unterstützt</string>
-    <string name="NtfyDefaultServerWarningRow">⚠ Der Standard-ntfy.sh-Server ist blockiert. Push-Benachrichtigungen funktionieren nicht. Bitte verwende einen selbst gehosteten ntfy-Server oder wechsle zu einem anderen Distributor.</string>
+    <string name="NtfyDefaultServerWarningRow">⚠ Der Standard-ntfy.sh-Server ist blockiert. Push-Benachrichtigungen funktionieren nicht. Bitte verwende einen selbst gehosteten ntfy-Server, wechsle zu einem anderen Distributor oder leere die Gateway-URL für direkten Push (nur Aufwecken).</string>
     <string name="MercurygramUnifiedPush">UnifiedPush</string>
     <string name="UnifiedPushDistributor">UnifiedPush-Distributor</string>
     <string name="UnifiedPushDistributorWaiting">%1$s (warte auf Endpunkt)</string>
@@ -205,8 +206,10 @@
     <string name="UnifiedPushNoDistributors">Es ist keine UnifiedPush-Distributor-App installiert. Installiere eine, um Push-Benachrichtigungen zu erhalten.</string>
     <string name="MercurygramEmbeddedFcm">Google FCM (integriert)</string>
     <string name="MercurygramEmbeddedFcmWarning">Stellt Benachrichtigungen über die Google-Play-Dienste auf diesem Gerät zu und lässt sie vom Mercurygram-Gateway signieren. Die App enthält keine Google-Bibliothek, aber Google erfährt, wann eine Benachrichtigung an dich geht, und die Play-Dienste müssen installiert bleiben. Jeder andere Distributor hält Google vollständig aus dem Weg.</string>
+    <string name="MercurygramEmbeddedFcmNeedsGateway">Der integrierte Google-FCM-Distributor braucht ein Gateway, das seine Pushes signiert. Lege eine Gateway-URL fest oder wähle einen anderen Distributor.</string>
     <string name="UnifiedPushGateway">Gateway-URL</string>
-    <string name="UnifiedPushGatewayInfo">URL-Präfix für das UnifiedPush-Gateway</string>
+    <string name="UnifiedPushGatewayInfo">URL-Präfix für das UnifiedPush-Gateway, mit dem die App den Inhalt von Benachrichtigungen entschlüsseln kann. Lass es leer, damit Telegram direkt an deinen Distributor sendet: Jede Benachrichtigung weckt dann nur die App, die die Nachricht selbst abruft. Das ist langsamer, braucht mehr Akku (dazu ein Tor-Start, wenn Tor aktiv ist), und manche Distributoren lehnen diese Pushes eventuell ab.</string>
+    <string name="UnifiedPushGatewayDirect">Direkt (nur Aufwecken)</string>
     <string name="MercurygramEmbeddedFcmVapid">Öffentlicher VAPID-Schlüssel</string>
     <string name="MercurygramEmbeddedFcmVapidDefault">Mercurygram-Gateway</string>
     <string name="MercurygramEmbeddedFcmVapidCustom">Benutzerdefiniert</string>
