@@ -616,8 +616,11 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         public Boolean discardLivePhoto;
 
         public boolean isUnalivePhoto() {
-            if (discardLivePhoto == null)
-                return !SharedConfig.photoLiveDefault;
+            if (discardLivePhoto == null) {
+                // [MG] honor per-account "disable Live Photos by default" before upstream's global default
+                return UserConfig.getInstance(UserConfig.selectedAccount).mg.disableLivePhotosByDefault
+                        || !SharedConfig.photoLiveDefault;
+            }
             return discardLivePhoto;
         }
 
@@ -858,6 +861,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             this.isLivePhoto = state instanceof PhotoEntry && ((PhotoEntry) state).isLivePhoto;
             this.livePhotoVideoOffset = state instanceof PhotoEntry ? ((PhotoEntry) state).livePhotoVideoOffset : 0;
             this.livePhotoTimestampUs = state instanceof PhotoEntry ? ((PhotoEntry) state).livePhotoTimestampUs : 0;
+            this.discardLivePhoto = state instanceof PhotoEntry ? ((PhotoEntry) state).discardLivePhoto : null;
         }
 
         public PhotoEntry clone() {

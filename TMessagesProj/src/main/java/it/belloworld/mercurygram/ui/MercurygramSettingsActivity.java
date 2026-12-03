@@ -33,6 +33,7 @@ public class MercurygramSettingsActivity extends UniversalFragment {
     private static final int ID_HIDE_CHAT_KEYBOARD = 2;
     private static final int ID_HIDE_ALL_TAB = 3;
     private static final int ID_REAR_ROUND_VIDEOS = 11;
+    private static final int ID_DISABLE_LIVE_PHOTOS = 12;
     private static final int ID_DISABLE_AUTO_UPDATE = 20;
     private static final int ID_ACCEPT_PRERELEASES = 21;
     private static final int ID_CHECK_FOR_UPDATES_NOW = 22;
@@ -69,7 +70,9 @@ public class MercurygramSettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(LocaleController.getString(R.string.MercurygramSettingsMedia)));
         items.add(UItem.asCheck(ID_REAR_ROUND_VIDEOS, LocaleController.getString(R.string.RearRoundVideos))
                 .setChecked(getUserConfig().mg.rearRoundCamera));
-        items.add(UItem.asShadow(null));
+        items.add(UItem.asCheck(ID_DISABLE_LIVE_PHOTOS, LocaleController.getString(R.string.MercurygramDisableLivePhotos))
+                .setChecked(getUserConfig().mg.disableLivePhotosByDefault));
+        items.add(UItem.asShadow(LocaleController.getString(R.string.MercurygramDisableLivePhotosAbout)));
 
         if (!MgUpdateChecker.isFdroidBuild()) {
             items.add(UItem.asHeader(LocaleController.getString(R.string.MercurygramSettingsUpdates)));
@@ -136,6 +139,11 @@ public class MercurygramSettingsActivity extends UniversalFragment {
                 break;
             case ID_REAR_ROUND_VIDEOS:
                 getUserConfig().mg.rearRoundCamera = !getUserConfig().mg.rearRoundCamera;
+                getUserConfig().saveConfig(false);
+                refreshList();
+                break;
+            case ID_DISABLE_LIVE_PHOTOS:
+                getUserConfig().mg.disableLivePhotosByDefault = !getUserConfig().mg.disableLivePhotosByDefault;
                 getUserConfig().saveConfig(false);
                 refreshList();
                 break;
