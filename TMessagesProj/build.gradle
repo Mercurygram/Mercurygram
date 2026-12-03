@@ -162,7 +162,11 @@ android {
         externalNativeBuild {
             cmake {
                 version '3.22.1'
-                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                def cmakeArgs = ['-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23'] //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                if (getProps('QUIET_NATIVE_BUILD')) {
+                    cmakeArgs += '-DQUIET_BUILD=ON'
+                }
+                arguments(*cmakeArgs)
                 targets 'tmessages.49', 'twidget'
             }
         }
@@ -262,26 +266,204 @@ def getProps(String propName) {
         return "";
     }
 }
-apply plugin: 'com.google.gms.google-services'
 
-task checkVisibility {
-    doFirst {
-        def isPrivateBuild = project.gradle.startParameter.taskNames.find {
-            it.contains("HA_private") || it.contains("HA_hardcore") || it.contains("Debug") || it.contains("Release")
-        }
-        def isPublicAllowed = !project.hasProperty("IS_PRIVATE") || !project.property("IS_PRIVATE").toBoolean()
-        if (!isPrivateBuild && !isPublicAllowed) {
-            throw new GradleException("Building public version of private code!")
-        }
-    }
+// Gradle 9 removed Project.exec; task actions run commands through an
+// injected ExecOperations instead.
+interface NativeExecOps {
+    @javax.inject.Inject
+    ExecOperations getExecOps()
+}
+def nativeExec = objects.newInstance(NativeExecOps).execOps
+
+// Shared first step: init submodules and apply source-tree patches (idempotent).
+// All per-ABI tasks depend on this so patches are applied exactly once.
+task patchNativeSources {
+    description = 'Init native submodules and apply source patches.'
     doLast {
-        if (project.gradle.startParameter.taskNames.find { it.contains("HA_public") }) {
-            def privateBuild = file("${projectDir}_AppHockeyApp/afat/HA_private/Telegram-Beta.apk")
-            if (privateBuild.exists()) {
-                privateBuild.delete()
+        nativeExec.exec {
+            workingDir rootDir
+            commandLine 'git', 'submodule', 'update', '--init',
+                'TMessagesProj/jni/third_party/libvpx',
+                'TMessagesProj/jni/third_party/ffmpeg',
+                'TMessagesProj/jni/third_party/dav1d',
+                'TMessagesProj/jni/third_party/xiph/ogg',
+                'TMessagesProj/jni/third_party/xiph/opus',
+                'TMessagesProj/jni/third_party/xiph/opusfile',
+                'TMessagesProj/jni/third_party/openh264',
+                'TMessagesProj/jni/third_party/libyuv',
+                'TMessagesProj/jni/third_party/sqlite',
+                'TMessagesProj/jni/tgcalls',
+                'TMessagesProj/jni/wallet-engine',
+                'TMessagesProj/jni/mtproto-engine',
+                'TMessagesProj/jni/third_party/libprisma',
+                'TMessagesProj/jni/third_party/boost-regex',
+                'TMessagesProj/jni/third_party/boringssl',
+                'TMessagesProj/jni/tlottie',
+                'TMessagesProj/jni/tinylid',
+                'TMessagesProj/jni/tinyasr',
+                'TMessagesProj/jni/twidget/nova',
+                'TMessagesProj/jni/td'
+        }
+        for (script in ['patch_dav1d.sh', 'patch_td.sh']) {
+            nativeExec.exec {
+                workingDir "${projectDir}/jni"
+                commandLine 'bash', script
             }
         }
     }
 }
 
-preBuild.dependsOn checkVisibility
+// Upstream builds every bundled static library from source with
+// jni/prebuild/build_*.sh and commits the resulting archives. F-Droid cannot
+// ship binaries it did not build, so the archives are gitignored and the same
+// scripts run here instead. They read ABIS/LIB_DIR/INCLUDE_DIR from the
+// environment and already do the reproducibility work the fork used to bolt on
+// itself: prefix-mapping the checkout and the NDK to /jni and /android-ndk,
+// SOURCE_DATE_EPOCH/TZ/LC_ALL, stripping debug info and .comment, and
+// rewriting the configure command line libvpx and ffmpeg compile into their
+// own archives (jni/prebuild/common.sh).
+//
+// build_all.sh is deliberately not used: it wipes lib/ and include/ before
+// running, which would throw away the other ABIs on every per-ABI task.
+// Each step: script, archives it writes for the ABI, ABI-independent files it
+// writes after them (prebuild/include/...), so a run interrupted between the
+// two repeats instead of leaving CMake without its inputs.
+def prebuildSteps = [
+    ['build_boringssl.sh', ['libcrypto.a', 'libssl.a'], []],
+    ['build_openh264.sh' , ['libopenh264.a'], []],
+    ['build_opus.sh'     , ['libopus.a'], []],
+    ['build_libvpx.sh'   , ['libvpx.a'], []],
+    ['build_dav1d.sh'    , ['libdav1d.a'], []],
+    ['build_ffmpeg.sh'   , ['libavcodec.a', 'libavformat.a', 'libavutil.a',
+                            'libswresample.a', 'libswscale.a'], ['%ABI%/libavutil/avconfig.h']],
+    ['build_rust_bundle.sh', ['libtgrust.a'],
+        ['tinyasr/tinyasr.h', 'mtproto_engine/mtproto_engine.h']],
+    // Only the UniFFI C++ bindings; the engine itself is in libtgrust.a.
+    ['build_wallet_engine.sh', [], ['wallet-engine/wallet_engine.cpp']],
+    ['build_tdlib.sh'    , ['libtde2e.a', 'libtdutils.a'], []],
+    ['build_sqlite.sh'   , ['libsqlite.a'], ['sqlite/sqlite3.h']],
+    ['build_nova.sh'     , ['libnova_embed_ffi.a'], ['nova/nova_engine.h']],
+]
+
+// The Rust scripts pick their toolchain with rustup from a rust-toolchain.toml
+// in the source tree. The same file pins it here: the version is installed by
+// jni/setup_rust.sh into fixed homes (no build environment ships Rust) and
+// selected through RUSTUP_TOOLCHAIN, which also skips the rustfmt/clippy
+// components the files list. A different rustc emits different code for
+// identical sources, so it must never float.
+def rustToolchainFiles = [
+    'build_rust_bundle.sh'  : 'jni/rust-bundle/rust-toolchain.toml',
+    'build_wallet_engine.sh': 'jni/gram-wallet/rust-toolchain.toml',
+    'build_nova.sh'         : 'jni/twidget/nova/rust-toolchain.toml',
+]
+def rustupHome    = '/var/tmp/mg-rustup'
+def cargoHome     = '/var/tmp/mg-cargo'
+def rustChannel = { String path ->
+    def m = file(path).text =~ /(?m)^\s*channel\s*=\s*"(\d+\.\d+\.\d+)"/
+    if (!m.find()) {
+        throw new GradleException("${path}: no pinned x.y.z channel")
+    }
+    return m.group(1)
+}
+
+// Register one build task per ABI. Each task compiles only for its ABI, so an
+// F-Droid single-ABI build still compiles one ABI.
+['buildNativeLibsArm64'  : 'arm64-v8a',
+ 'buildNativeLibsArm32'  : 'armeabi-v7a',
+ 'buildNativeLibsX86_64' : 'x86_64',
+ 'buildNativeLibsX86'    : 'x86',
+].each { taskName, abi ->
+    tasks.register(taskName) {
+        description = "Build native libraries for ${abi}."
+        dependsOn patchNativeSources
+        doLast {
+            def prebuildDir = "${projectDir}/jni/prebuild"
+            def libDir = file("${prebuildDir}/lib/${abi}")
+            def baseEnv = [
+                ANDROID_NDK_HOME: androidComponents.sdkComponents.ndkDirectory.get().asFile.toString(),
+                ANDROID_SDK_ROOT: androidComponents.sdkComponents.sdkDirectory.get().asFile.toString(),
+                ABIS            : abi,
+            ]
+            if (System.getenv('NINJA_PATH')) {
+                baseEnv['NINJA_BIN'] = System.getenv('NINJA_PATH')
+            }
+
+            prebuildSteps.each { script, archives, includes ->
+                def done = archives.every { new File(libDir, it).exists() } &&
+                    includes.every {
+                        file("${prebuildDir}/include/${it.replace('%ABI%', abi)}").exists()
+                    }
+                if (done) {
+                    return
+                }
+                def env = new LinkedHashMap(baseEnv)
+                if (script == 'build_ffmpeg.sh') {
+                    // build_ffmpeg.sh stamps FFMPEG_VERSION with `git describe`
+                    // of the submodule, whose output depends on whether the
+                    // clone carries tags and on git's auto-scaled abbreviation
+                    // length, so the same pin can give "n8.1.2-30-g45f1910444"
+                    // or "45f1910444" depending on how it was fetched. With no
+                    // usable git dir the script falls back to the submodule's
+                    // RELEASE file, which is the same in every checkout.
+                    // F-Droid reproducibility needs that; upstream builds from
+                    // a checkout that has tags.
+                    env['GIT_DIR'] = '/nonexistent'
+                }
+                def toolchainFile = rustToolchainFiles[script]
+                if (toolchainFile) {
+                    def toolchain = rustChannel("${projectDir}/${toolchainFile}")
+                    env['RUSTUP_HOME'] = rustupHome
+                    env['CARGO_HOME'] = cargoHome
+                    env['PATH'] = "${cargoHome}/bin:" + System.getenv('PATH')
+                    env['RUSTUP_TOOLCHAIN'] = toolchain
+                    nativeExec.exec {
+                        workingDir "${projectDir}/jni"
+                        environment env
+                        commandLine 'bash', 'setup_rust.sh', toolchain
+                    }
+                }
+                nativeExec.exec {
+                    workingDir prebuildDir
+                    environment env
+                    commandLine 'bash', "${prebuildDir}/${script}"
+                }
+            }
+        }
+    }
+}
+
+// Ensure sequential execution when all 4 per-ABI tasks run together (fat builds),
+// avoiding races in patch scripts that write shared source files.
+tasks.named('buildNativeLibsArm32').configure  { mustRunAfter 'buildNativeLibsArm64'  }
+tasks.named('buildNativeLibsX86_64').configure { mustRunAfter 'buildNativeLibsArm32'  }
+tasks.named('buildNativeLibsX86').configure    { mustRunAfter 'buildNativeLibsX86_64' }
+
+// Combined task for fat/bundle builds (all 4 ABIs).
+task buildNativeLibs(description: 'Build native libraries for all ABIs.') {
+    dependsOn 'buildNativeLibsArm64', 'buildNativeLibsArm32',
+              'buildNativeLibsX86_64', 'buildNativeLibsX86'
+}
+
+// Wire each CMake/JniLibFolders task to the matching per-ABI native build task.
+// CMake task names include the ABI in brackets, e.g. configureCMakeRelease[arm64-v8a].
+// merge*JniLibFolders tasks don't include the ABI but snapshot jni/; they depend on
+// the full buildNativeLibs to ensure all .so/.a files are present before snapshotting.
+afterEvaluate {
+    def abiToTask = [
+        'arm64-v8a'   : 'buildNativeLibsArm64',
+        'armeabi-v7a' : 'buildNativeLibsArm32',
+        'x86_64'      : 'buildNativeLibsX86_64',
+        'x86'         : 'buildNativeLibsX86',
+    ]
+    tasks.matching {
+        it.name.matches('configureCMake.*') ||
+            it.name.matches('buildCMake.*') ||
+            it.name.matches('externalNativeBuild.*')
+    }.configureEach { task ->
+        def matched = abiToTask.find { abi, _ -> task.name.contains(abi) }
+        dependsOn tasks.named(matched ? matched.value : 'buildNativeLibs')
+    }
+    tasks.matching { it.name.matches('merge.*JniLibFolders') }.configureEach {
+        dependsOn tasks.named('buildNativeLibs')
+    }
+}

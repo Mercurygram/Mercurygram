@@ -29,9 +29,32 @@ if ! command -v cargo >/dev/null 2>&1 || ! command -v rustup >/dev/null 2>&1; th
   exit 1
 fi
 
+# Cargo hashes a path dependency into its symbol names (-C metadata) by its path relative to the workspace root
+# when it lies inside that root, else by its absolute path. rust-bundle is its own workspace root and reaches every
+# library through ../, so the archive changed with the checkout path. Build from a generated workspace root one
+# level up, over symlinks to the libraries (tinyasr alone carries 350 MB of models): every path cargo hashes is
+# then relative to that root.
+stage_dir="$SCRIPT_DIR/build/rust-bundle-src"
+rm -rf "$stage_dir"
+mkdir -p "$stage_dir/rust-bundle"
+cp -R "$bundle_dir/src" "$bundle_dir/rust-toolchain.toml" "$stage_dir/rust-bundle/"
+cp "$bundle_dir/Cargo.lock" "$stage_dir/Cargo.lock"
+for source in tlottie tinyasr tinylid wallet-engine gram-wallet mtproto-engine; do
+  ln -s "$jni_dir/$source" "$stage_dir/$source"
+done
+printf '[workspace]\nmembers = ["rust-bundle"]\nexclude = ["tlottie", "tinyasr", "tinylid", "wallet-engine", "gram-wallet", "mtproto-engine"]\nresolver = "3"\n\n' \
+  > "$stage_dir/Cargo.toml"
+# Profiles only apply from the workspace root, so move them there.
+awk -v root="$stage_dir/Cargo.toml" '
+  /^\[/ { profile = /^\[profile[.]/ }
+  /^\[workspace\]$/ { next }
+  profile { print >> root; next }
+  { print }
+' "$bundle_dir/Cargo.toml" > "$stage_dir/rust-bundle/Cargo.toml"
+
 # rustup resolves the bundle's pinned toolchain in its directory; the libraries' own rust-toolchain.toml files do
 # not apply to path dependencies.
-cd "$bundle_dir"
+cd "$stage_dir/rust-bundle"
 RUSTC=$(rustup which rustc)
 export RUSTC
 toolchain=$(rustup show active-toolchain | cut -d' ' -f1)
@@ -111,6 +134,7 @@ for abi in $ABIS; do
     CARGO_ENCODED_RUSTFLAGS="$CARGO_ENCODED_RUSTFLAGS$1"
   }
   append_rustflag "--remap-path-prefix=$jni_dir=/jni"
+  append_rustflag "--remap-path-prefix=$stage_dir=/jni"
   append_rustflag "--remap-path-prefix=$target_dir=/rust-bundle-target"
   append_rustflag "--remap-path-prefix=$rust_sysroot=/rust-sysroot"
   append_rustflag "--remap-path-prefix=$rust_cargo_home=/cargo-home"
