@@ -131,6 +131,16 @@ public final class MgTranslateDispatcher {
         final MgAidlTranslate.Failure cause = SharedConfig.MG_TRANSLATE_MODE_OFFLINE.equals(mode)
                 ? MgAidlTranslate.Failure.of(MgAidlTranslate.Reason.PROVIDER_UNAVAILABLE)
                 : null;
+        // Respect the auto-fallback toggle here too: with Offline selected,
+        // a missing provider must not silently send the full message text to
+        // a Mozhi instance when the user turned auto-fallback off (the
+        // AIDL-failure branch above already honours it). "alternative" mode
+        // is the explicit opt-in to Alternative HTTP and is unaffected.
+        if (SharedConfig.MG_TRANSLATE_MODE_OFFLINE.equals(mode)
+                && !SharedConfig.mg_translateAutoFallback) {
+            done.done(null, false, cause);
+            return Outcome.HANDLED;
+        }
         runAlternative(text, fromLng, toLng, cause, done);
         return Outcome.HANDLED;
     }
