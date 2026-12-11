@@ -785,6 +785,17 @@ public class ConnectionsManager extends BaseController {
         if (settings == null || !settings.isValid()) {
             return 0;
         }
+        // MG: while Tor owns the connection, a proxy check is a direct
+        // (overrideProxy) dial to the saved proxy from the real IP, so it
+        // would deanonymise the user to every saved proxy server. Report
+        // "unavailable" without touching the network, matching
+        // blocksProxyWrite() in setProxySettings().
+        if (SharedConfig.mg_useTor) {
+            if (requestTimeDelegate != null) {
+                requestTimeDelegate.run(-1);
+            }
+            return 0;
+        }
         if (settings.getType() == ProxySettings.Type.WEB) {
             WebProxyConnectionTester.getInstance().checkProxy(settings, requestTimeDelegate, this::checkWebProxyInternal);
             return 0;
