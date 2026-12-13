@@ -42,9 +42,9 @@
     <string name="Filesize">文件大小</string>
     <string name="RearRoundVideos">使用后置摄像头拍摄视频消息</string>
     <string name="HideChatKeyboard">滚动聊天时隐藏键盘</string>
-    <string name="HideAllTab">隐藏“全部聊天”标签页</string>
+    <string name="HideAllTab">隐藏“所有聊天”文件夹</string>
     <string name="HideAllTabAbout">长按标题栏可临时显示</string>
-    <string name="MercurygramDefaultFolder">默认启动文件夹</string>
+    <string name="MercurygramDefaultFolder">默认启动的文件夹</string>
     <string name="MercurygramUnifiedPush">UnifiedPush</string>
     <string name="UnifiedPushDistributor">UnifiedPush 分发器</string>
     <string name="UnifiedPushDistributorWaiting">%1$s（正在等待端点）</string>
@@ -80,8 +80,8 @@
     <string name="MercurygramScopeAllAccounts">适用于所有账号</string>
     <string name="MercurygramScopeAllAccountsFooter">这些选项对设备上的所有账号生效。</string>
     <string name="MercurygramScopeDefaultFooter">除非另有说明，这些选项仅对当前账号生效。</string>
-    <string name="MercurygramMessageDetailsMenu">显示“消息详情”</string>
-    <string name="MercurygramDisableAutoUpdate">关闭应用内更新器</string>
+    <string name="MercurygramMessageDetailsMenu">长按消息时显示“消息详情”</string>
+    <string name="MercurygramDisableAutoUpdate">关闭自动检查更新</string>
     <string name="MercurygramDisableAutoUpdateAbout">Mercurygram 启动时将不再自动从 GitHub 检查更新。你仍可点击下方按钮手动检查。</string>
     <string name="MercurygramAcceptPreReleaseUpdates">接收预发布更新</string>
     <string name="MercurygramAcceptPreReleaseUpdatesAbout">通过应用内更新器接收 5 段版本号的预发布版本（例如 12.6.4.4.42）。这些是稳定版之间的开发快照，可能包含崩溃、功能不完整或其他回归问题。你可以稍后关闭此选项，回退到对应的 4 段稳定版。</string>
@@ -118,8 +118,8 @@
     <string name="MercurygramSecretChatAccessibilityAbout">默认关闭：私密聊天消息对无障碍服务隐藏。开启后，所有已启用的无障碍服务（不仅是你的屏幕阅读器）都能读到私密聊天的内容。</string>
     <string name="MercurygramUseSystemFont">使用系统字体</string>
     <string name="MercurygramUseSystemFontAbout">用设备系统字体替换内置的 Roboto 字体。部分界面可能需要重新打开才能完全生效。</string>
-    <string name="MercurygramShowCharCounter">显示字符计数</string>
-    <string name="MercurygramShowCharCounterAbout">显示正在输入的消息包含多少字符。在设有“超长消息由机器人删除”的群组中很有用。当 Telegram 显示自己的剩余字数提示时，此项会隐藏。</string>
+    <string name="MercurygramShowCharCounter">显示已输入的字符数</string>
+    <string name="MercurygramShowCharCounterAbout">实时显示当前消息的字符数，方便在限制消息长度的群组中使用。当Telegram显示剩余字符数时，将自动隐藏此计数。</string>
     <string name="MercurygramSavedMessagesHistory">保存已删除和已编辑的消息</string>
     <string name="MercurygramSavedMessagesHistoryAbout">已删除的消息会留在聊天中并置灰、无法回复；已编辑的消息可从消息菜单查看历史版本。数据与 Telegram 缓存分开存储。自毁消息和私密聊天永不保存。</string>
     <string name="MercurygramSavedMessagesDeleted">已删除</string>
@@ -269,8 +269,8 @@
     <string name="MercurygramStripTrackingParamsAbout">从你打开的链接、粘贴到消息输入框的链接，以及从其他应用分享到 Mercurygram 的链接中移除点击追踪参数（utm_*、fbclid、gclid、igsh 等）。YouTube、Instagram、TikTok、X、Amazon 等站点的专有参数也会被移除。地址的其余部分保持不变。</string>
     <string name="MercurygramDisableCloudDrafts">草稿保留在本设备</string>
     <string name="MercurygramDisableCloudDraftsAbout">不把未发送的草稿上传到 Telegram。草稿仅保留在本设备，不再出现在你的其他设备上。</string>
-    <string name="MercurygramConfirmInternalLinks">确认 Telegram 链接</string>
-    <string name="MercurygramConfirmInternalLinksAbout">打开 t.me 和 tg:// 链接前先显示地址并请求确认。可防止链接悄悄加入频道或打开机器人。</string>
+    <string name="MercurygramConfirmInternalLinks">打开Telegram链接前确认</string>
+    <string name="MercurygramConfirmInternalLinksAbout">打开t.me或tg://链接前，先显示链接地址并询问是否继续，防止意外加入频道或打开机器人。</string>
     <string name="MercurygramKeepAliveNotification">保活服务</string>
     <string name="MercurygramKeepAliveNotificationHide">点击隐藏此通知</string>
     <string name="MercurygramFolder">Mercurygram 文件夹</string>
