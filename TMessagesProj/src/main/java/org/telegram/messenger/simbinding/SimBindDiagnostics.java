@@ -81,7 +81,9 @@ final class SimBindDiagnostics {
 
     /** sim_bind_diagnostics of help.getAppConfig; may be read from any thread. */
     boolean isEnabled() {
-        return MessagesController.getInstance(account).config.simBindDiagnostics.get();
+        // Mercurygram never reports SIM state: each event would tell the server the carrier, the SIM's home
+        // network and the number of SIMs, at every app start and stop. Off whatever sim_bind_diagnostics says.
+        return false;
     }
 
     static String newId() {
