@@ -34,8 +34,32 @@ if ! command -v cargo >/dev/null 2>&1 || ! command -v rustup >/dev/null 2>&1; th
   exit 1
 fi
 
-# Everything below runs in the crate, where rustup resolves its pinned toolchain.
-cd "$crate_dir"
+# Cargo hashes a path dependency into its symbol names (-C metadata) by its path relative to the workspace root
+# when it lies inside that root, else by its absolute path. jni/twidget/rust is its own workspace root and reaches
+# nova-safe, twidget and widget-sandbox through ../, so the archive changed with the checkout path. Build from a
+# generated workspace root one level up, over symlinks to them (as build_rust_bundle.sh does): every path cargo
+# hashes is then relative to that root.
+stage_dir="$SCRIPT_DIR/build/twidget-rust-src"
+rm -rf "$stage_dir"
+mkdir -p "$stage_dir/rust"
+cp -R "$crate_dir/src" "$crate_dir/rust-toolchain.toml" "$stage_dir/rust/"
+cp "$crate_dir/Cargo.lock" "$stage_dir/Cargo.lock"
+for source in nova-safe twidget widget-sandbox; do
+  ln -s "$twidget_dir/$source" "$stage_dir/$source"
+done
+printf '[workspace]\nmembers = ["rust"]\nexclude = ["nova-safe", "twidget", "widget-sandbox"]\nresolver = "3"\n\n' \
+  > "$stage_dir/Cargo.toml"
+# Profiles and patches only apply from the workspace root, so move them there (a patch path is relative to the
+# manifest, one level up there); drop the crate's own [workspace].
+awk -v root="$stage_dir/Cargo.toml" '
+  /^\[/ { section = /^\[(profile|patch)[.]/ ? "root" : /^\[workspace\]$/ ? "drop" : "" }
+  section == "drop" { next }
+  section == "root" { gsub(/path = "\.\.\//, "path = \""); print >> root; next }
+  { print }
+' "$crate_dir/Cargo.toml" > "$stage_dir/rust/Cargo.toml"
+
+# Everything below runs in the staged crate, where rustup resolves its pinned toolchain.
+cd "$stage_dir/rust"
 RUSTC=$(rustup which rustc)
 export RUSTC
 
@@ -80,6 +104,7 @@ append_rustflag() {
   CARGO_ENCODED_RUSTFLAGS="$CARGO_ENCODED_RUSTFLAGS$1"
 }
 append_rustflag "--remap-path-prefix=$twidget_dir=/twidget"
+append_rustflag "--remap-path-prefix=$stage_dir=/twidget"
 append_rustflag "--remap-path-prefix=$target_dir=/twidget-target"
 append_rustflag "--remap-path-prefix=$rust_sysroot=/rust-sysroot"
 append_rustflag "-Cdebuginfo=0"
@@ -99,7 +124,10 @@ commit_of() {
   fi
   echo "$commit"
 }
-nova_commit=$(commit_of "$twidget_dir/nova" nova_vm nova_embed nova_embed_ffi nova_meter small_string wtf8 regress nova_vm_derive Cargo.toml)
+# Upstream reads "$twidget_dir/nova", the submodule's path before it became nova-safe: absent in a fresh checkout
+# (the stamp becomes "unknown"), a stale old checkout elsewhere. Either way the engine's version string, compiled
+# into the archive, would depend on leftovers in the tree.
+nova_commit=$(commit_of "$twidget_dir/nova-safe" nova_vm nova_embed nova_embed_ffi nova_meter small_string wtf8 regress nova_vm_derive Cargo.toml)
 twidget_commit=$(commit_of "$twidget_dir/twidget" rust litehtml/include/litehtml/master_css.h)
 sandbox_commit=$(commit_of "$twidget_dir/widget-sandbox" packages/rust packages/core/profile.json)
 client_commit=$(commit_of "$twidget_dir" rust)

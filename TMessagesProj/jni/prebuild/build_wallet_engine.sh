@@ -25,6 +25,31 @@ mkdir -p "$BUILD_DIR" "$INCLUDE_DIR/wallet-engine"
 BUILD_DIR="$(cd "$BUILD_DIR" && pwd)"
 INCLUDE_DIR="$(cd "$INCLUDE_DIR" && pwd)"
 
+# The C++ bindgen emits same-rank types in hash-map order, a new header per
+# run. Patch a copy of wallet-engine instead of the submodule: gram-wallet is
+# its own workspace root and reaches wallet-engine through ../, so build copies
+# of both under one generated root.
+STAGE_DIR="$BUILD_DIR/src"
+rm -rf "$STAGE_DIR"
+mkdir -p "$STAGE_DIR"
+cp -R "$ADAPTER_DIR" "$STAGE_DIR/gram-wallet"
+cp -R "$ENGINE_DIR" "$STAGE_DIR/wallet-engine"
+rm -f "$STAGE_DIR/wallet-engine/.git"
+patch -s -d "$STAGE_DIR/wallet-engine" -p1 \
+    < "$JNI_DIR/patches/wallet-engine/0001-sort-cpp-bindgen-type-order.patch"
+mv "$STAGE_DIR/gram-wallet/Cargo.lock" "$STAGE_DIR/Cargo.lock"
+printf '[workspace]\nmembers = ["gram-wallet"]\nexclude = ["wallet-engine"]\nresolver = "3"\n\n' \
+    > "$STAGE_DIR/Cargo.toml"
+# Profiles only apply from the workspace root, so move them there.
+awk -v root="$STAGE_DIR/Cargo.toml" '
+    /^\[/ { profile = /^\[profile[.]/ }
+    /^\[workspace\]$/ { next }
+    profile { print >> root; next }
+    { print }
+' "$ADAPTER_DIR/Cargo.toml" > "$STAGE_DIR/gram-wallet/Cargo.toml"
+ENGINE_DIR="$STAGE_DIR/wallet-engine"
+ADAPTER_DIR="$STAGE_DIR/gram-wallet"
+
 # The app adapter links the engine and reexports its UniFFI scaffolding: the bindings are generated from it.
 cd "$ADAPTER_DIR"
 export RUSTC="$(rustup which rustc)"

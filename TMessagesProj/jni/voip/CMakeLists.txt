@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.6.0)
 
 # the voip targets get C++20 from their CXX_STANDARD (end of file); these flags reach every later target too
-set(CMAKE_CXX_FLAGS "-std=c++17 -DANDROID -g")
+set(CMAKE_CXX_FLAGS "-std=c++17 -DANDROID -Wno-builtin-macro-redefined -D__FILE__=__FILE_NAME__")
 
 include(${CMAKE_CURRENT_LIST_DIR}/webrtc_sources.cmake)
 
