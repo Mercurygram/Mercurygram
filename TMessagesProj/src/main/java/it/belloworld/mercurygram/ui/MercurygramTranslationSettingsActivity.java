@@ -307,7 +307,7 @@ public class MercurygramTranslationSettingsActivity extends UniversalFragment {
                     while (url.endsWith("/")) {
                         url = url.substring(0, url.length() - 1);
                     }
-                    if (!isValidHttpUrl(url)) {
+                    if (!isValidHttpsUrl(url)) {
                         Toast.makeText(context,
                                 LocaleController.getString(R.string.MercurygramTranslationAlternativeInstanceInvalid),
                                 Toast.LENGTH_LONG).show();
@@ -320,9 +320,11 @@ public class MercurygramTranslationSettingsActivity extends UniversalFragment {
                 .show();
     }
 
-    private static boolean isValidHttpUrl(String url) {
+    private static boolean isValidHttpsUrl(String url) {
         if (url == null || url.isEmpty()) return false;
-        if (!url.startsWith("https://") && !url.startsWith("http://")) return false;
+        // HTTPS only: the request body carries full message text, so a
+        // cleartext http:// instance would expose it to the network.
+        if (!url.startsWith("https://")) return false;
         try {
             java.net.URI parsed = new java.net.URI(url);
             return parsed.getHost() != null && !parsed.getHost().isEmpty();

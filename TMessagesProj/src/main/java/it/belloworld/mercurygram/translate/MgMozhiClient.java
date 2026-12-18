@@ -172,6 +172,12 @@ public final class MgMozhiClient {
             if (instance == null || instance.isEmpty()) {
                 continue;
             }
+            if (!instance.startsWith("https://")) {
+                // Never send message text over cleartext: skip any legacy
+                // http:// custom instance persisted before HTTPS-only
+                // validation existed.
+                continue;
+            }
             final Long banUntil = mgAltInstanceBanUntilMs.get(instance);
             if (banUntil != null && banUntil > System.currentTimeMillis()) {
                 // Skip ban-window'd instance without flipping allRateLimited;
