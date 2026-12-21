@@ -27,6 +27,9 @@
     <string name="MercurygramDisableLivePhotosAbout">Enviar apenas a foto estática ao escolher uma Google Motion Photo. Você ainda pode ativar Live Photo para uma seleção específica tocando no ícone de movimento no painel de anexos.</string>
     <string name="MercurygramDisableProximitySensor">Desativar o sensor de proximidade</string>
     <string name="MercurygramDisableProximitySensorAbout">A tela não desliga mais quando o telefone está perto do rosto durante chamadas e a reprodução de mensagens de voz. Levantar para ouvir e a troca para o alto-falante auricular deixam de funcionar.</string>
+    <string name="MercurygramInAppCamera">Câmera integrada</string>
+    <string name="MercurygramInAppCameraAbout">Mostra uma prévia ao vivo da câmera no painel de anexos e permite mensagens de vídeo redondas. Quando desativada, a câmera fica desligada até você tocar no botão da câmera, que abre o app de câmera do sistema, e as mensagens de vídeo redondas ficam indisponíveis.</string>
+    <string name="MercurygramHideCameraTile">Ocultar o botão da câmera</string>
     <string name="MercurygramDefaultFolder">Pasta de início padrão</string>
     <string name="MercurygramHideStories">Ocultar stories</string>
     <string name="MercurygramHidePremiumPromo">Ocultar promoção do Premium</string>
