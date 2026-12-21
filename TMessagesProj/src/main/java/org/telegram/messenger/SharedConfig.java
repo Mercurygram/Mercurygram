@@ -301,6 +301,14 @@ public class SharedConfig {
                 .apply();
     }
 
+    public static void toggleMgHideCameraTile() {
+        mg_hideCameraTile = !mg_hideCameraTile;
+        ApplicationLoader.applicationContext.getSharedPreferences("userconfing", Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean("mg_hideCameraTile", mg_hideCameraTile)
+                .apply();
+    }
+
     public static void toggleMgUseCustomEmojiPack() {
         mg_useCustomEmojiPack = !mg_useCustomEmojiPack;
         // The system font and a custom pack are alternative glyph sources.
@@ -732,6 +740,9 @@ public class SharedConfig {
     // Mercurygram: never register the proximity sensor (calls, voice playback,
     // raise-to-listen). Global: device hardware, not an account property.
     public static boolean mg_disableProximitySensor = false;
+    // Mercurygram: drop the attach-sheet camera tile while inappCamera is off.
+    // Global because it qualifies the device-wide upstream inappCamera pref.
+    public static boolean mg_hideCameraTile = false;
 
     // Mercurygram: Privacy
     public static boolean reduceTrackingFingerprint = false;
@@ -1098,6 +1109,7 @@ public class SharedConfig {
         editor.putBoolean("mg_useCustomEmojiPack", mg_useCustomEmojiPack);
         editor.putBoolean("mg_useSystemEmoji", mg_useSystemEmoji);
         editor.putBoolean("mg_disableProximitySensor", mg_disableProximitySensor);
+        editor.putBoolean("mg_hideCameraTile", mg_hideCameraTile);
         editor.putString("mg_webPushPrivateKey", webPushPrivateKey != null ? Base64.encodeToString(webPushPrivateKey, Base64.DEFAULT) : "");
         editor.putString("mg_webPushPublicKey", webPushPublicKey != null ? Base64.encodeToString(webPushPublicKey, Base64.DEFAULT) : "");
         editor.putString("mg_webPushAuthSecret", webPushAuthSecret != null ? Base64.encodeToString(webPushAuthSecret, Base64.DEFAULT) : "");
@@ -1176,6 +1188,7 @@ public class SharedConfig {
         mg_useCustomEmojiPack = preferences.getBoolean("mg_useCustomEmojiPack", false);
         mg_useSystemEmoji = preferences.getBoolean("mg_useSystemEmoji", false);
         mg_disableProximitySensor = preferences.getBoolean("mg_disableProximitySensor", false);
+        mg_hideCameraTile = preferences.getBoolean("mg_hideCameraTile", false);
         migratePerAccountSettingsV1(preferences);
         migrateTranscribeLangToPerAccount(preferences);
         migrateHideStoriesToPerAccount(preferences);
