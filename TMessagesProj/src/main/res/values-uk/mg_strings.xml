@@ -27,6 +27,9 @@
     <string name="MercurygramDisableLivePhotosAbout">Надсилати лише статичне фото під час вибору Google Motion Photo. Live Photo для окремого вибору можна увімкнути, торкнувшись піктограми руху на панелі вкладень.</string>
     <string name="MercurygramDisableProximitySensor">Вимкнути датчик наближення</string>
     <string name="MercurygramDisableProximitySensorAbout">Екран більше не вимикається, коли телефон біля обличчя під час дзвінків і відтворення голосових повідомлень. Піднесення до вуха для прослуховування та перемикання на розмовний динамік перестають працювати.</string>
+    <string name="MercurygramInAppCamera">Вбудована камера</string>
+    <string name="MercurygramInAppCameraAbout">Показує живий попередній перегляд камери в панелі вкладень і дозволяє записувати відеоповідомлення в кружечку. Якщо вимкнено, камера залишається вимкненою, доки ви не натиснете на плитку камери, яка відкриває системний застосунок камери, а відеоповідомлення в кружечку недоступні.</string>
+    <string name="MercurygramHideCameraTile">Сховати плитку камери</string>
     <string name="MercurygramDefaultFolder">Тека за замовчуванням під час запуску</string>
     <string name="MercurygramHideStories">Сховати історії</string>
     <string name="MercurygramHidePremiumPromo">Сховати рекламу Premium</string>
