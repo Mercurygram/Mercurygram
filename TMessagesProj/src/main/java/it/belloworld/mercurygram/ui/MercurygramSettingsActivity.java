@@ -74,6 +74,8 @@ public class MercurygramSettingsActivity extends UniversalFragment {
     private static final int ID_SECRET_CHAT_ACCESSIBILITY = 67;
     private static final int ID_VAULT = 68;
     private static final int ID_VAULT_LOCK = 69;
+    private static final int ID_INAPP_CAMERA = 70;
+    private static final int ID_HIDE_CAMERA_TILE = 71;
 
     @Override
     protected CharSequence getTitle() {
@@ -147,6 +149,13 @@ public class MercurygramSettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(LocaleController.getString(R.string.MercurygramSettingsMedia)));
         items.add(UItem.asCheck(ID_REAR_ROUND_VIDEOS, LocaleController.getString(R.string.RearRoundVideos))
                 .setChecked(getUserConfig().mg.rearRoundCamera));
+        items.add(MgSettingsScope.globalCheck(ID_INAPP_CAMERA, LocaleController.getString(R.string.MercurygramInAppCamera))
+                .setChecked(SharedConfig.inappCamera));
+        if (!SharedConfig.inappCamera) {
+            items.add(MgSettingsScope.globalCheck(ID_HIDE_CAMERA_TILE, LocaleController.getString(R.string.MercurygramHideCameraTile))
+                    .setChecked(SharedConfig.mg_hideCameraTile));
+        }
+        items.add(UItem.asShadow(LocaleController.getString(R.string.MercurygramInAppCameraAbout)));
         items.add(UItem.asCheck(ID_DISABLE_LIVE_PHOTOS, LocaleController.getString(R.string.MercurygramDisableLivePhotos))
                 .setChecked(getUserConfig().mg.disableLivePhotosByDefault));
         items.add(UItem.asShadow(LocaleController.getString(R.string.MercurygramDisableLivePhotosAbout)));
@@ -376,6 +385,14 @@ public class MercurygramSettingsActivity extends UniversalFragment {
                 break;
             case ID_DISABLE_PROXIMITY_SENSOR:
                 SharedConfig.toggleMgDisableProximitySensor();
+                refreshList();
+                break;
+            case ID_INAPP_CAMERA:
+                SharedConfig.toggleInappCamera();
+                refreshList();
+                break;
+            case ID_HIDE_CAMERA_TILE:
+                SharedConfig.toggleMgHideCameraTile();
                 refreshList();
                 break;
             case ID_DISABLE_AUTO_UPDATE:
