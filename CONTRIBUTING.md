@@ -25,7 +25,7 @@ Run the helper to see exactly which keys are still missing in each locale:
 Currently shipped locales:
 
 ```
-ar  de  es  it  ko  nl  pt-rBR  ru  uk
+ar  de  es  it  ko  nl  pt-rBR  ru  uk  zh
 ```
 
 ### How to translate (app strings)
@@ -58,6 +58,11 @@ none of the ~10.6k upstream strings will be translated and the app will fall
 back to English everywhere except the MG screens. Open an issue first if
 unsure.
 
+`zh` is the exception: Telegram serves Chinese only as a cloud language pack,
+so the app has no bundled Chinese strings of its own. The directory is
+`values-zh`, not `values-zh-rCN`, because those packs run under the plain `zh`
+locale and a region-specific directory would never be picked up.
+
 To add one: create `TMessagesProj/src/main/res/values-<locale>/strings.xml`
 with at least the 15 MG keys, then translate as above.
 
@@ -66,6 +71,7 @@ with at least the 15 MG keys, then translate as above.
 The current MG translations for `de`, `es`, `pt-rBR`, `nl`, `ru`, `uk`, `ko`,
 `ar` were seeded by AI and are explicitly considered drafts awaiting
 native-speaker review. Italian (`it`) was reviewed by a native speaker.
+Simplified Chinese (`zh`) was contributed with AI assistance.
 Corrections via PR are very welcome — don't assume anything is locked in.
 
 ## F-Droid metadata translations
