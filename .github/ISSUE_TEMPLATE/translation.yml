@@ -19,7 +19,7 @@ body:
     id: locale
     attributes:
       label: Locale
-      description: Android locale code (e.g. `it`, `de`, `pt-rBR`, `zh-rCN`).
+      description: Android locale code (e.g. `it`, `de`, `pt-rBR`, `zh`).
       placeholder: it
     validations:
       required: true
