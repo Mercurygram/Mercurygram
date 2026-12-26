@@ -278,7 +278,7 @@ public class CustomHtml {
                     char d = text.charAt(i + 1);
                     if (d >= 0xDC00 && d <= 0xDFFF) {
                         i++;
-                        int codepoint = 0x010000 | (int) c - 0xD800 << 10 | (int) d - 0xDC00;
+                        int codepoint = Character.toCodePoint(c, d);
                         out.append("&#").append(codepoint).append(";");
                     }
                 }
