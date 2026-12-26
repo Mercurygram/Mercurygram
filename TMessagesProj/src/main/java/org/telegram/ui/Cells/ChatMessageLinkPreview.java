@@ -932,6 +932,10 @@ class ChatMessageLinkPreview {
                         } else {
                             MediaController.getInstance().pauseMessage(cell.currentMessageObject);
                         }
+                    } else if (cell.delegate != null && cell.drawPhotoImage && cell.photoImage.isInsideImage(x, y) && (!cell.drawInstantView || cell.drawInstantViewType == 0)
+                            && !cell.currentMessageObject.preview && cell.currentMessageObject.currentEvent == null
+                            && it.belloworld.mercurygram.MgLinkPreview.opensInViewer(cell.currentAccount, MessageObject.getMedia(cell.currentMessageObject.messageOwner).webpage)) {
+                        cell.delegate.didPressImage(cell, x, y, false);
                     } else if (cell.drawInstantView || cell.currentMessageObject != null && cell.currentMessageObject.currentEvent != null && cell.currentMessageObject.currentEvent.action instanceof TLRPC.TL_channelAdminLogEventActionEditMessage) {
                         if (cell.delegate != null) {
                             cell.delegate.didPressInstantButton(cell, cell.drawInstantViewType);

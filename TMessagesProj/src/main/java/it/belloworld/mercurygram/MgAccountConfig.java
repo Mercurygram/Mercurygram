@@ -22,6 +22,7 @@ public class MgAccountConfig {
     public int defaultFolderId = 0;
     public boolean messageDetailsMenu = false;
     public boolean disableLivePhotosByDefault = false;
+    public boolean openPreviewMediaInViewer = false;
     public boolean savedMessagesHistory = false;
     public String transcribeLang = SharedConfig.MG_TRANSCRIBE_LANG_DEVICE;
     public boolean hideStories = false;
@@ -86,6 +87,7 @@ public class MgAccountConfig {
         editor.putInt("defaultFolderId", defaultFolderId);
         editor.putBoolean("messageDetailsMenu", messageDetailsMenu);
         editor.putBoolean("disableLivePhotosByDefault", disableLivePhotosByDefault);
+        editor.putBoolean("openPreviewMediaInViewer", openPreviewMediaInViewer);
         editor.putBoolean("savedMessagesHistory", savedMessagesHistory);
         editor.putString("transcribeLang", transcribeLang);
         editor.putBoolean("hideStories", hideStories);
@@ -118,6 +120,7 @@ public class MgAccountConfig {
         defaultFolderId = preferences.getInt("defaultFolderId", 0);
         messageDetailsMenu = preferences.getBoolean("messageDetailsMenu", false);
         disableLivePhotosByDefault = preferences.getBoolean("disableLivePhotosByDefault", false);
+        openPreviewMediaInViewer = preferences.getBoolean("openPreviewMediaInViewer", false);
         savedMessagesHistory = preferences.getBoolean("savedMessagesHistory", false);
         transcribeLang = preferences.getString("transcribeLang", SharedConfig.MG_TRANSCRIBE_LANG_DEVICE);
         hideStories = preferences.getBoolean("hideStories", false);
@@ -156,6 +159,7 @@ public class MgAccountConfig {
         defaultFolderId = 0;
         messageDetailsMenu = false;
         disableLivePhotosByDefault = false;
+        openPreviewMediaInViewer = false;
         savedMessagesHistory = false;
         transcribeLang = SharedConfig.MG_TRANSCRIBE_LANG_DEVICE;
         hideStories = false;
