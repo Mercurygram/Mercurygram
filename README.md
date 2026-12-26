@@ -136,6 +136,7 @@ Fixes for bugs that exist in stock Telegram for Android. Several are backported 
 - Fix pinning a chat on a folder tab being refused long before the folder was full: pinned chats were counted twice, and the limit ignored the 200 chats per folder of Premium
 - Fix the chat list ignoring the system font size (*Settings → Display → Font size*) ([#171](https://github.com/Mercurygram/Mercurygram/issues/171)): its rows sized their text in dp, so chat names and message previews stayed small while the rest of the phone grew. Chat list text now follows the font scale, capped at 1.3 so a row keeps its layout, and rows grow to fit; at the default size nothing changes
 - Fix the chat list jumping past the hidden archive while a scroll settles near the top ([#176](https://github.com/Mercurygram/Mercurygram/issues/176)), and a wrong scroll offset after selection mode closes before its opening animation ends
+- Fix text pasted into the message field from other apps: spaces between styled words were dropped, nested blocks were glued into one line, empty lines next to a block were lost, and named HTML entities such as `&mdash;` stayed as typed. Copying rare CJK characters no longer turns them into other characters
 
 ### TF-originated de-googling patches
 

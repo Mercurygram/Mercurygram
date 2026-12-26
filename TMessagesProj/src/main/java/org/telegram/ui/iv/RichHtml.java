@@ -2,6 +2,7 @@ package org.telegram.ui.iv;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 
+import android.text.Html;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -576,6 +577,8 @@ public class RichHtml {
                 if (!isBlank(node.text)) {
                     if (pending == null) pending = new SpannableStringBuilder();
                     pending.append(decode(node.text));
+                } else if (pending != null) {
+                    pending.append(' ');
                 }
                 continue;
             }
@@ -585,7 +588,7 @@ public class RichHtml {
                 appendInlineNode(pending, node, 0, null, 0);
                 continue;
             }
-            pending = flushParagraph(rows, pending, level);
+            pending = flushParagraph(rows, pending, level, false);
             switch (tag) {
                 case "p":
                     addText(rows, new TL_iv.pageBlockParagraph(), node, level);
@@ -599,6 +602,8 @@ public class RichHtml {
                         addRow(rows, parseGallery(node, false));
                     } else if (low.contains("slideshow")) {
                         addRow(rows, parseGallery(node, true));
+                    } else if (hasBlocks(node)) {
+                        parseBlocks(node.children, rows, level, authors);
                     } else {
                         addText(rows, new TL_iv.pageBlockParagraph(), node, level);
                     }
@@ -672,16 +677,50 @@ public class RichHtml {
                     break;
             }
         }
-        flushParagraph(rows, pending, level);
+        flushParagraph(rows, pending, level, true);
     }
 
-    private static SpannableStringBuilder flushParagraph(ArrayList<BlockRow> rows, SpannableStringBuilder pending, int level) {
-        if (pending != null && !isBlank(pending.toString())) {
+    private static SpannableStringBuilder flushParagraph(ArrayList<BlockRow> rows, SpannableStringBuilder pending, int level, boolean last) {
+        if (pending == null) return null;
+        int start = 0, end = pending.length();
+        while (start < end && isWs(pending.charAt(start))) start++;
+        if (start == end) {
+            if (!last) addEmptyLines(rows, pending, 0, end, level);
+            return null;
+        }
+        while (isWs(pending.charAt(end - 1))) end--;
+        addEmptyLines(rows, pending, 0, start, level);
+        if (!isBlank(pending.toString())) {
             TL_iv.pageBlockParagraph p = new TL_iv.pageBlockParagraph();
             p.text = RichTextStyle.fromSpannable(trim(pending));
             rows.add(new BlockRow(p, level, 0));
         }
+        if (!last) addEmptyLines(rows, pending, end, pending.length(), level);
         return null;
+    }
+
+    // the block next to the text already ends the line, so the first line break adds nothing
+    private static void addEmptyLines(ArrayList<BlockRow> rows, CharSequence text, int from, int to, int level) {
+        if (rows.isEmpty()) return;
+        boolean first = true;
+        for (int i = from; i < to; i++) {
+            if (text.charAt(i) != '\n') continue;
+            if (!first) rows.add(new BlockRow(new TL_iv.pageBlockParagraph(), level, 0));
+            first = false;
+        }
+    }
+
+    private static boolean hasBlocks(Node node) {
+        for (Node c : node.children) {
+            if (c.isText) continue;
+            switch (c.tag) {
+                case "div": case "p": case "pre": case "blockquote": case "ul": case "ol": case "table": case "hr":
+                case "h1": case "h2": case "h3": case "h4": case "h5": case "h6":
+                    return true;
+            }
+            if (hasBlocks(c)) return true;
+        }
+        return false;
     }
 
     private static void addText(ArrayList<BlockRow> rows, TL_iv.PageBlock block, Node node, int level) {
@@ -1270,7 +1309,12 @@ public class RichHtml {
                 return null;
             }
         }
-        return null;
+        for (int i = 0; i < ent.length(); i++) {
+            if (!Character.isLetterOrDigit(ent.charAt(i))) return null;
+        }
+        // an unknown name comes back unchanged, as "&name;"
+        final String named = Html.fromHtml("&" + ent + ";").toString();
+        return named.length() <= 2 ? named : null;
     }
 
     private static class Node {
