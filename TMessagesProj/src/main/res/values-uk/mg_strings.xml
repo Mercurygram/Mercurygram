@@ -25,6 +25,8 @@
     <string name="MercurygramCheckForUpdatesToast">Перевірка оновлень…</string>
     <string name="MercurygramDisableLivePhotos">Вимкнути Live Photos за замовчуванням</string>
     <string name="MercurygramDisableLivePhotosAbout">Надсилати лише статичне фото під час вибору Google Motion Photo. Live Photo для окремого вибору можна увімкнути, торкнувшись піктограми руху на панелі вкладень.</string>
+    <string name="MercurygramOpenPreviewMedia">Відкривати зображення попереднього перегляду в переглядачі</string>
+    <string name="MercurygramOpenPreviewMediaAbout">Натискання на зображення, GIF або відео в попередньому перегляді посилання відкриває його в переглядачі медіа. Натискання на заголовок або текст, як і раніше, відкриває посилання.</string>
     <string name="MercurygramDisableProximitySensor">Вимкнути датчик наближення</string>
     <string name="MercurygramDisableProximitySensorAbout">Екран більше не вимикається, коли телефон біля обличчя під час дзвінків і відтворення голосових повідомлень. Піднесення до вуха для прослуховування та перемикання на розмовний динамік перестають працювати.</string>
     <string name="MercurygramInAppCamera">Вбудована камера</string>

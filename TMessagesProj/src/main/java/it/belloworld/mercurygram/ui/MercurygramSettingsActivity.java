@@ -76,6 +76,7 @@ public class MercurygramSettingsActivity extends UniversalFragment {
     private static final int ID_VAULT_LOCK = 69;
     private static final int ID_INAPP_CAMERA = 70;
     private static final int ID_HIDE_CAMERA_TILE = 71;
+    private static final int ID_OPEN_PREVIEW_MEDIA = 72;
 
     @Override
     protected CharSequence getTitle() {
@@ -159,6 +160,9 @@ public class MercurygramSettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(ID_DISABLE_LIVE_PHOTOS, LocaleController.getString(R.string.MercurygramDisableLivePhotos))
                 .setChecked(getUserConfig().mg.disableLivePhotosByDefault));
         items.add(UItem.asShadow(LocaleController.getString(R.string.MercurygramDisableLivePhotosAbout)));
+        items.add(UItem.asCheck(ID_OPEN_PREVIEW_MEDIA, LocaleController.getString(R.string.MercurygramOpenPreviewMedia))
+                .setChecked(getUserConfig().mg.openPreviewMediaInViewer));
+        items.add(UItem.asShadow(LocaleController.getString(R.string.MercurygramOpenPreviewMediaAbout)));
         items.add(MgSettingsScope.globalCheck(ID_DISABLE_PROXIMITY_SENSOR, LocaleController.getString(R.string.MercurygramDisableProximitySensor))
                 .setChecked(SharedConfig.mg_disableProximitySensor));
         items.add(UItem.asShadow(LocaleController.getString(R.string.MercurygramDisableProximitySensorAbout)));
@@ -380,6 +384,11 @@ public class MercurygramSettingsActivity extends UniversalFragment {
                 break;
             case ID_DISABLE_LIVE_PHOTOS:
                 getUserConfig().mg.disableLivePhotosByDefault = !getUserConfig().mg.disableLivePhotosByDefault;
+                getUserConfig().saveConfig(false);
+                refreshList();
+                break;
+            case ID_OPEN_PREVIEW_MEDIA:
+                getUserConfig().mg.openPreviewMediaInViewer = !getUserConfig().mg.openPreviewMediaInViewer;
                 getUserConfig().saveConfig(false);
                 refreshList();
                 break;

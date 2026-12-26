@@ -95,6 +95,8 @@
     <string name="MercurygramCheckForUpdatesToast">Checking for updates…</string>
     <string name="MercurygramDisableLivePhotos">Disable Live Photos by default</string>
     <string name="MercurygramDisableLivePhotosAbout">Send only the still photo when picking a Google Motion Photo. You can still enable Live Photo for an individual selection by tapping the motion icon in the attach panel.</string>
+    <string name="MercurygramOpenPreviewMedia">Open preview images in the viewer</string>
+    <string name="MercurygramOpenPreviewMediaAbout">Tapping the image, GIF or video of a link preview opens it in the media viewer. Tapping the title or the text still opens the link.</string>
     <string name="MercurygramDisableProximitySensor">Disable proximity sensor</string>
     <string name="MercurygramDisableProximitySensorAbout">The screen no longer turns off when the phone is near your face during calls and voice message playback. Raise-to-listen and switching to the ear speaker stop working.</string>
     <string name="MercurygramInAppCamera">In-app camera</string>

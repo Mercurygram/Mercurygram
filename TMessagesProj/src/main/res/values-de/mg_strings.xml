@@ -25,6 +25,8 @@
     <string name="MercurygramCheckForUpdatesToast">Suche nach Updates…</string>
     <string name="MercurygramDisableLivePhotos">Live Photos standardmäßig deaktivieren</string>
     <string name="MercurygramDisableLivePhotosAbout">Nur das Standbild senden, wenn du ein Google Motion Photo auswählst. Du kannst Live Photo für eine einzelne Auswahl trotzdem aktivieren, indem du das Bewegungssymbol im Anhang-Panel antippst.</string>
+    <string name="MercurygramOpenPreviewMedia">Vorschaubilder im Medienbetrachter öffnen</string>
+    <string name="MercurygramOpenPreviewMediaAbout">Tippen auf das Bild, GIF oder Video einer Linkvorschau öffnet es im Medienbetrachter. Tippen auf den Titel oder den Text öffnet weiterhin den Link.</string>
     <string name="MercurygramDisableProximitySensor">Näherungssensor deaktivieren</string>
     <string name="MercurygramDisableProximitySensorAbout">Der Bildschirm schaltet sich nicht mehr aus, wenn das Telefon bei Anrufen und beim Abspielen von Sprachnachrichten nahe am Gesicht ist. Zum-Ohr-heben und der Wechsel auf den Hörer-Lautsprecher funktionieren nicht mehr.</string>
     <string name="MercurygramInAppCamera">In-App-Kamera</string>
